@@ -151,4 +151,114 @@ else
   _fail "the steady state is still within ten lines" "got $lines lines"
 fi
 
+# --- a profile that cannot load -------------------------------------------
+# 2026-11-30: harness-dev sat at "failed to load — Dependency archify is not
+# installed" because archify was installed only for another project. Nothing in
+# the session said so. The brief now names the plugin and the command, and
+# only while the dependency is missing.
+
+CFG="$WORK/cfg"; CACHE="$WORK/cfg/cache"
+mkdir -p "$CACHE/harness-core/.claude-plugin" "$CACHE/harness-dev/.claude-plugin" \
+         "$CACHE/harness-x/.claude-plugin" "$CACHE/archify" "$CACHE/superpowers"
+printf '{"name":"harness-core"}\n' > "$CACHE/harness-core/.claude-plugin/plugin.json"
+printf '%s\n' '{"name":"harness-dev","dependencies":["harness-core",{"name":"superpowers","marketplace":"claude-plugins-official"},"archify"]}' \
+  > "$CACHE/harness-dev/.claude-plugin/plugin.json"
+# The schema also accepts "name@marketplace" and "name@^range" strings.
+printf '%s\n' '{"name":"harness-x","dependencies":["superpowers@claude-plugins-official","archify@^1.0"]}' \
+  > "$CACHE/harness-x/.claude-plugin/plugin.json"
+rec() { # <id> <dir> [scope] [projectPath]
+  printf '"%s":[{"scope":"%s","projectPath":%s,"version":"1","installPath":"%s"}]' \
+    "$1" "${3:-user}" "$( [ -n "${4:-}" ] && printf '"%s"' "$4" || printf null )" "$CACHE/$2"
+}
+mkcfg() { # <records…> — writes installed_plugins.json and an enabling settings.json
+  local body="" r
+  for r in "$@"; do body="${body:+$body,}$r"; done
+  mkdir -p "$CFG/plugins"
+  printf '{"version":2,"plugins":{%s}}\n' "$body" > "$CFG/plugins/installed_plugins.json"
+  printf '%s\n' '{"enabledPlugins":{"harness-core@agent-harness":true,"harness-dev@agent-harness":true,"harness-x@agent-harness":true,"archify@agent-harness":true,"superpowers@claude-plugins-official":true}}' \
+    > "$CFG/settings.json"
+}
+CORE="$(rec harness-core@agent-harness harness-core)"
+DEV="$(rec harness-dev@agent-harness harness-dev)"
+SUP="$(rec superpowers@claude-plugins-official superpowers)"
+ARC="$(rec archify@agent-harness archify)"
+brief() { run_hook '{}' CLAUDE_CONFIG_DIR="$CFG" CLAUDE_PROJECT_DIR="$WORK/clean" "$@"; }
+CASE_CWD="$WORK/clean"
+
+mkcfg "$CORE" "$DEV" "$SUP" "$ARC"; brief
+expect "every dependency installed → exit 0" 0 "$RC"
+expect_absent "every dependency installed → no load-failure line" "$OUT" "cannot load"
+
+mkcfg "$CORE" "$DEV" "$SUP"; brief
+expect "a missing dependency → exit 0" 0 "$RC"
+expect_match "a missing dependency names the plugin and the command" "$OUT" \
+  "harness-dev cannot load: claude plugin install archify@agent-harness"
+widest="$(printf '%s\n' "$OUT" | grep 'cannot load' | awk '{ print length($0) }')"
+if [ "${widest:-0}" -le 80 ]; then
+  _pass "the incident line fits 80 columns (${widest:-0})"
+else
+  _fail "the incident line fits 80 columns" "got $widest"
+fi
+
+mkcfg "$CORE" "$DEV" "$SUP" "$(rec archify@agent-harness archify project /elsewhere)"; brief
+expect_match "a dependency installed only for another project still counts as missing" "$OUT" \
+  "harness-dev cannot load: claude plugin install archify@agent-harness"
+
+mkcfg "$CORE" "$DEV" "$SUP" "$(rec archify@agent-harness archify project "$WORK/clean")"; brief
+expect_absent "a dependency installed for this project is satisfied" "$OUT" "cannot load"
+
+mkcfg "$CORE" "$DEV" "$SUP"
+mkdir -p "$WORK/clean/.claude"
+printf '%s\n' '{"enabledPlugins":{"harness-dev@agent-harness":false}}' > "$WORK/clean/.claude/settings.json"
+brief
+expect_absent "a plugin disabled by project settings is not reported" "$OUT" "cannot load"
+rm -f "$WORK/clean/.claude/settings.json"
+
+mkcfg "$CORE" "$DEV" "$ARC"; brief
+expect_match "a missing cross-marketplace dependency is named with its marketplace" "$OUT" \
+  "claude plugin install superpowers@claude-plugins-official"
+
+mkcfg "$CORE" "$DEV" "$SUP" "$(rec archify@agent-harness archify managed)"; brief
+expect_absent "a dependency installed at managed scope is satisfied" "$OUT" "cannot load"
+
+X="$(rec harness-x@agent-harness harness-x)"
+mkcfg "$CORE" "$X" "$SUP" "$ARC"; brief
+expect_absent "name@marketplace and name@^range dependencies resolve when installed" "$OUT" "cannot load"
+mkcfg "$CORE" "$DEV" "$X" "$SUP"; brief
+expect_match "a ranged dependency is named without its range" "$OUT" "claude plugin install archify@agent-harness"
+expect_absent "...and never as name@^range@marketplace" "$OUT" "@^"
+n="$(printf '%s\n' "$OUT" | grep -c 'install archify@agent-harness')"
+expect "two plugins missing the same dependency → one line" 1 "$n"
+
+rm -rf "$CFG/plugins"; brief
+expect "no records file → exit 0" 0 "$RC"
+expect_absent "no records file → no load-failure line" "$OUT" "cannot load"
+expect_match "...and the rest of the brief still prints" "$OUT" "branch:"
+
+mkcfg "$CORE" "$DEV" "$SUP"
+sed -i.bak 's/"version":2/"version":3/' "$CFG/plugins/installed_plugins.json"; brief
+expect_absent "an unknown records format version → silent" "$OUT" "cannot load"
+expect_match "...and the rest of the brief still prints" "$OUT" "branch:"
+
+printf 'not json\n' > "$CFG/plugins/installed_plugins.json"; brief
+expect "malformed records → exit 0" 0 "$RC"
+expect_absent "malformed records → silent" "$OUT" "cannot load"
+
+# HOME and CLAUDE_CONFIG_DIR both unset: run_hook always sets HOME, so call
+# the hook directly. An informational hook must not die on set -u.
+( cd "$WORK/clean" && env -i PATH="$PATH_SAVE" LC_ALL=C "$BASH_SAVE" "$HOOK" ) \
+  > "$WORK/.stdout" 2> "$WORK/.stderr"; RC=$?
+expect "HOME unset → exit 0" 0 "$RC"
+expect_empty "HOME unset → nothing on stderr" "$(cat "$WORK/.stderr")"
+
+mkcfg "$CORE" "$DEV" "$SUP"
+NOJQ="$WORK/nojq-bin"; mkdir -p "$NOJQ"
+for t in git awk wc tr cat sed grep head dirname basename; do
+  tp="$(command -v "$t" 2>/dev/null)" && ln -sf "$tp" "$NOJQ/$t"
+done
+brief PATH="$NOJQ"
+expect "no jq → exit 0" 0 "$RC"
+expect_absent "no jq → no load-failure line" "$OUT" "cannot load"
+expect_match "...and the rest of the brief still prints" "$OUT" "branch:"
+
 verify_summary
