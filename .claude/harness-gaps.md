@@ -2615,3 +2615,49 @@ PR 본문 `## Notes` 로 올라가고, 고치는 것은 그다음이다.
   k 단위 소수 한 자리로 반올림한 값과 비교(경고 수준 — 기존 published-number 비교와 같은
   비치명 정책).
 - **회차**: 2 (2026-10-18 이 1회차)
+
+## 2026-11-30 — 스택 PR 을 squash 로 넣는 순서가 여전히 규칙에 없다 (2026-08-20 계열, 2회차)
+
+- **어디**: `plugins/harness-core/declarative/rules/core/workflow.md:10` (R1) 과
+  `plugins/harness-core/skills/pr-create/SKILL.md` — 둘 다 단일 PR 을 전제한다.
+- **무슨 일**: #107 → #108 → #109 → #111 스택과 독립 PR #110 을 squash 로 넣었다.
+  2026-08-20 항목의 교훈(자식 base 를 먼저 `main` 으로 옮기고, 자식이 겨누는 부모 브랜치는
+  지우지 않는다)은 이 대장을 읽고서야 따랐다 — 규칙 파일에는 여전히 없다.
+- **새로 확인한 것**: 스택을 아래부터 차례로 넣고 그 사이 `main` 에 다른 PR 이 끼지 않으면,
+  부모 squash 직후 `git diff --quiet origin/main origin/<부모>` 가 참이다(세 번 모두 참).
+  그때는 `git merge -s ours origin/main` 이 무손실이고 충돌이 없다 — 자식 트리가 그대로임을
+  `git diff --quiet <이전 head> HEAD` 로 세 번 확인했다. 2026-08-20 의 "매번 충돌, 원장은
+  합집합으로" 경로는 이 전제가 깨질 때만 필요하다. 독립 PR 은 스택 뒤에 넣었다:
+  `git merge-tree` 로 충돌 없음을 먼저 보고, 합친 트리에서 `make verify-all` 과
+  `make verify BASH=/bin/bash` 를 돌린 뒤 머지했다.
+- **제안 (2회차, 승인 대기)**: `workflow.md` R1 뒤에 R1.1 을 둔다.
+  > **R1.1 — Landing a stack of squash-merged PRs.** Merge bottom-up. Retarget each child
+  > to the default branch before merging it, and never delete a branch a child still
+  > targets — GitHub closes the child. Bring the child up with a merge, not a rebase
+  > (force push is denied): when `git diff --quiet origin/main origin/<parent>` holds,
+  > `git merge -s ours origin/main` is lossless — confirm the tree did not change;
+  > otherwise merge normally and resolve `.claude/harness-gaps.md` as a union. Land
+  > independent PRs after the stack, and verify the combined tree before merging.
+- **회차**: 2 (2026-08-20 이 1회차)
+
+## 2026-11-30 — `cd "$VAR"` 뒤의 git 리비전 인자가 `Read(./secrets/**)` 에 걸렸다 (1회차, 기록만)
+
+- **어디**: `plugins/harness-core/declarative/settings-fragment.json` 의
+  `permissions.deny` `Read(./secrets/**)` 와 Claude Code 의 Bash 경로 검사.
+- **무슨 일**: `cd "$S/wt-overview" && … && git diff --stat HEAD~1 HEAD` 가 실행 전에
+  거부됐다 — *git reads 'HEAD~1' after a cd whose target cannot be resolved, and a deny
+  rule (./secrets/\*\*) names that file under a directory it may run in*. 같은 명령에 묶인
+  `gh pr merge 110` 도 함께 실행되지 않아 한 번 더 보냈다. 같은 세션에서 `HEAD~1` 이 없는
+  `cd "$S/…"` 명령은 통과했으므로, 리비전 인자를 파일 경로로 읽은 것으로 보인다(추정, 미확인).
+- **회피**: 리터럴 절대 경로와 `git -C`. 되돌리기 어려운 명령은 다른 명령과 묶지 않는다.
+- **회차**: 1
+
+## 2026-11-30 — OVERVIEW.html 은 검사 없는 새 사본이고, 같은 스택 안에서 이미 어긋났다 (1회차, 기록만)
+
+- **어디**: `OVERVIEW.html` 의 플러그인 다이어그램 `<desc>`. 2026-10-18·2026-11-30 의
+  "게시된 숫자 사본이 어긋난다" 계열과 뿌리가 같지만, 이 파일은 새 표면이다.
+- **무슨 일**: #111 이 표와 다이어그램 상자의 `harness-core` 를 1.28.0 으로 올렸는데
+  다이어그램 설명문은 1.27.1 로 남았다. `make verify-all` 은 OVERVIEW 를 읽지 않으므로
+  통과했다. 머지 뒤 "이번 브랜치" 문구를 걷어내면서 찾았다.
+- **처리**: 이 정리 PR 에서 고침. 검사 추가는 제안하지 않는다 — 이 파일에서는 첫 발생이다.
+- **회차**: 1
