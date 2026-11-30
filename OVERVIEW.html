@@ -232,7 +232,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
     <section id="glance" aria-labelledby="glance-h">
       <h2 id="glance-h">한눈에 보기</h2>
       <div class="stats">
-        <div class="stat"><span class="num">1133</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
+        <div class="stat"><span class="num">1136</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
         <div class="stat"><span class="num">33/35</span><span class="lab">사고 차단</span><span class="sub">대가는 정상 작업 오탐 2/30</span></div>
         <div class="stat"><span class="num">59/60</span><span class="lab">스킬 라우팅</span><span class="sub">최초 스킬 5개 × 프롬프트 12개</span></div>
         <div class="stat"><span class="num">~5,957</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. deep-research 포함</span></div>
@@ -779,7 +779,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
         </div>
         <p>모델 세션을 쓰는 벤치는 <code>model=opus</code>, <code>effort=high</code>로 고정합니다(<code>BENCH_MODEL</code>, <code>BENCH_EFFORT</code>로 변경). CI는 ubuntu(bash 5), macOS(bash 3.2), 플러그인 매니페스트와 Codex 로더, PR 버전 bump의 네 작업입니다.</p>
         <details class="more">
-          <summary>검사 합계 1133의 내역</summary>
+          <summary>검사 합계 1136의 내역</summary>
           <div class="more-body">
             <div class="tbl-wrap">
               <table class="tbl narrow">
@@ -788,7 +788,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
                   <tr><td>훅 검증기 7개</td><td class="n">267</td></tr>
                   <tr><td>세션 로그 렌더러</td><td class="n">46</td></tr>
                   <tr><td>설치기 왕복 (harnessctl, install.sh, uninstall.sh)</td><td class="n">232</td></tr>
-                  <tr><td>context 예산 게이트</td><td class="n">16</td></tr>
+                  <tr><td>context 예산 게이트</td><td class="n">19</td></tr>
                   <tr><td>인벤토리 수치</td><td class="n">35 + 7</td></tr>
                   <tr><td>발표 수치 검사기</td><td class="n">50</td></tr>
                   <tr><td>블록 근거 검사기</td><td class="n">29</td></tr>
@@ -801,7 +801,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
                   <tr><td>엔지니어링 판단 로그</td><td class="n">27</td></tr>
                   <tr><td>Codex 설치기 · bootstrap</td><td class="n">96 + 33</td></tr>
                   <tr><td>컨텍스트 예산 천장</td><td class="n">1</td></tr>
-                  <tr class="sum"><td>합계</td><td class="n">1133</td></tr>
+                  <tr class="sum"><td>합계</td><td class="n">1136</td></tr>
                 </tbody>
               </table>
             </div>
