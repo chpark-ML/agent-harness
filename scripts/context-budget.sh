@@ -261,9 +261,32 @@ check_published() { # <file> <extended-regex capturing ~N tok>
   fi
 }
 
+# The README badge carries the same figure rounded to 0.1k. It drifted twice
+# while every sentence above was right, because nothing read it.
+check_badge() { # <file>
+  local f="$REPO/$1" hit want tenths
+  hit="$(grep -oE 'Claude%20context-[0-9.]+k' "$f" 2>/dev/null | head -1)"
+  if [ -z "$hit" ]; then
+    echo "  warn  $1 — badge: could not find the context badge (was it reworded?)"
+    PUB_FAIL=1
+    return 0
+  fi
+  hit="${hit#Claude%20context-}"; hit="${hit%k}"
+  tenths=$(( (WORST + 50) / 100 ))
+  want="$((tenths / 10)).$((tenths % 10))"
+  if [ "$hit" != "$want" ]; then
+    echo "  warn  $1 — badge shows ${hit}k, this run produced ${want}k"
+    PUB_FAIL=1
+  else
+    printf "  ok    %-24s badge %sk\n" "$1" "$hit"
+  fi
+}
+
 if [ "$PARTIAL" -eq 0 ]; then
   echo
   echo "published worst case (informational — the estimator varies by environment)"
+  check_badge "README.md"
+  check_badge "README.ko.md"
   check_published "README.md"          'project scope with everything is \*\*~[0-9,]+ tok'
   check_published "README.ko.md"       '프로젝트 스코프 전 프로파일은 \*\*~[0-9,]+ tok'
   check_published "docs/agent-layer.md" 'worst case[^|]*\|[^|]*~[0-9,]+ tok'
