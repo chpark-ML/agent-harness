@@ -2583,3 +2583,35 @@ PR 본문 `## Notes` 로 올라가고, 고치는 것은 그다음이다.
   커밋의 CI를 갱신한다. 스킬 목록을 다시 복사하거나 새 규칙을 추가하지 않는다.
 - **회차**: 추가 관찰 1 (같은 미출시 PR의 다른 문서 위치이므로 앞선 인벤토리
   점검과 독립 사고 횟수로 합산하지 않음).
+
+## 2026-11-30 — 소유자 머신의 user 범위 `harness-dev` 가 failed to load 상태로 남아 있었다 (2026-08-17 계열, 3회차)
+
+- **어디**: 소유자 머신 user 범위 설치 (`harness-dev` 1.3.0, `archify` 는 project 범위에만
+  있고 disabled). 감지 쪽은 `plugins/harness-core/hooks/` 의 SessionStart 계열.
+- **무슨 일**: "deep-research 스킬을 흡수하려면?" 요청이 `ecosystem-review` 의 한국어
+  트리거('흡수할 거 있나')와 정확히 맞는데 그 스킬이 세션에 없었다. `claude plugin list
+  --json` 으로 보니 user 범위 `harness-dev` 1.3.0 이 *Dependency "archify@agent-harness"
+  is not installed* 로 로드 실패. 2026-10-01 항목의 그 상태가 실제 머신에 그대로 남아
+  있었다 — 수정된 `install.sh` 를 user 범위로 다시 돌리기 전까지는 안 풀린다.
+- **새로 드러난 것**: 상태 자체보다 **조용함**. 세션 시작 시 프로필 로드 실패를 알려주는
+  것이 없어서, 사람은 스킬이 안 걸린 이유를 라우팅 문제로 오해하기 쉽다.
+- **이번 세션 처리**: `claude plugin install archify@agent-harness --scope user` 를
+  시도했으나 auto 모드 분류기가 거부 → 소유자가 같은 명령을 직접 실행해 해결(같은 날).
+  user 범위 `harness-dev` 는 여전히 1.3.0 이라 저장소(1.6.0)보다 뒤처져 있다.
+- **제안 후보 (3회차, 승인 대기)**: `session-brief` 가 `claude plugin list --json` 에서
+  우리 marketplace 플러그인의 load error 를 한 줄로 보고. 비용·지연은 미측정.
+- **회차**: 3 (2026-08-17 1회차, 2026-10-01 2회차와 같은 축 — *재설치가 새 설치와 다른
+  상태를 남긴다*). 감지 측면은 1회차.
+
+## 2026-11-30 — README 컨텍스트 배지가 또 측정값과 어긋났다 (2026-10-18 계열, 2회차)
+
+- **어디**: `README.md:12`, `README.ko.md:12` 의 `Claude%20context-…k` 배지. 검사 쪽은
+  `scripts/context-budget.sh` 의 `check_published` — 본문 문장만 읽고 배지는 읽지 않는다.
+- **무슨 일**: `deep-research` 추가로 최악값을 5,809 → 5,957 로 다시 게시하면서 본문·
+  agent-layer §4·Makefile 은 고쳤는데 배지는 `5.8k` 로 남았다. `make verify-all` 은 통과했고,
+  머지 전 독립 리뷰가 찾았다. 2026-10-18 항목("배지는 5.3k로 남았다")과 같은 모양이다.
+- **이번 PR 에서 고침**: 배지를 `6.0k` 로. 검사 보강은 하네스 변경이라 별도 PR.
+- **제안 (2회차, 승인 대기)**: `check_published` 에 두 README 배지 패턴을 추가해, 최악값을
+  k 단위 소수 한 자리로 반올림한 값과 비교(경고 수준 — 기존 published-number 비교와 같은
+  비치명 정책).
+- **회차**: 2 (2026-10-18 이 1회차)

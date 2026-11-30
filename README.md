@@ -7,9 +7,9 @@
 
 <p align="center">
   <a href="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml"><img alt="verify" src="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml/badge.svg"></a>
-  <img alt="checks" src="https://img.shields.io/badge/checks-1127-blue">
+  <img alt="checks" src="https://img.shields.io/badge/checks-1133-blue">
   <img alt="incidents stopped" src="https://img.shields.io/badge/incidents%20stopped-33%2F35-success">
-  <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-5.8k%2F9k-informational">
+  <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-6.0k%2F9k-informational">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
@@ -108,7 +108,7 @@ The default is `core,dev`: guards, development conventions, PR workflows, Superp
 |---|---|---|
 | **Development baseline** | *(none)* | `core,dev` |
 | Development with Python | `--profile dev,python` | Development plus the Python LSP plugin; use `typescript` for TypeScript/JavaScript |
-| Research | `--profile research` | Research notes and reproducibility |
+| Research | `--profile research` | Research notes, reproducibility and multi-agent deep research |
 | Research and presentation | `--profile research,slides` | Research plus deck and manuscript traceability |
 | Frontend development | `--profile dev,frontend,typescript` | Development, UI/UX reference and TypeScript LSP |
 | Game or app work | `--profile dev,csharp` | Choose `csharp`, `cpp`, `lua`, `swift` or `kotlin` for your stack |
@@ -203,15 +203,15 @@ Profiles fall on three different axes — what you *do*, what you *produce*, and
 | **Guard hooks** | **7** — 5 blocking, 2 informational | | | | | |
 | **Permission tiers** | allow 47 / ask 3 / deny 9 | | | | | |
 | **`CLAUDE.md`** | six behavioural principles | | | | | |
-| **Workflow focus** | PR delivery | Engineering and review | Research records and reproducibility | Presentations and manuscripts | UI/UX design | |
+| **Workflow focus** | PR delivery | Engineering and review | Research records, reproducibility and deep research | Presentations and manuscripts | UI/UX design | |
 | **Rule files** | `workflow.md` | `review.md` | `notes.md` | | | |
 | **Executables** | `harnessctl` (install/verify/undo)<br>`harness-log` ([session history → HTML](docs/harness-log.md)) | | | | | |
 | **External tools** | | | | [`slides-grab`](https://www.npmjs.com/package/slides-grab) (npm) | | language server (LSP) |
-| **Claude Code context** | ~1,700 tok | **+2,240** | **+787** | **+373** | **+709** | **0** |
+| **Claude Code context** | ~1,700 tok | **+2,240** | **+933** | **+373** | **+711** | **0** |
 
 The maintained skill and dependency inventory is in [agent-layer §3](docs/agent-layer.md#3-categories-and-the-adoption-ladder).
 
-**Claude Code context.** Hooks and LSP add no always-on tokens. A complete scratch install measured **~3,940 tok per session** for the default `core,dev` at project scope; project scope with everything is **~5,809 tok per session** (macOS, Claude Code 2.1.302, 2026-10-18). User-scope totals were ~2,572 and ~3,899 respectively. Declarative costs use bytes/4; plugin costs come from the CLI and vary by environment. **The 9,000 ceiling is the gate**, enforced by CI on a complete install.
+**Claude Code context.** Hooks and LSP add no always-on tokens. A complete scratch install measured **~3,940 tok per session** for the default `core,dev` at project scope; project scope with everything is **~5,957 tok per session** (macOS, Claude Code 2.1.332, 2026-11-30). User-scope totals were ~2,572 and ~4,047 respectively. Declarative costs use bytes/4; plugin costs come from the CLI and vary by environment. **The 9,000 ceiling is the gate**, enforced by CI on a complete install.
 
 `make context-budget` counts this from source and `make verify` fails past the ceiling of 9,000. **Do not edit those numbers by hand** — an earlier table counted skills only and was wrong by 3.6×.
 
@@ -307,16 +307,16 @@ make context-budget          # always-on token cost per scope and profile
 | inventory figures | **35** + selftest **7** |
 | slide claim checker | **50** |
 | block provenance checker | **29** |
-| document references | **98** files + **23** own cases |
+| document references | **103** files + **23** own cases |
 | documented commands exist | **73** + selftest **19** |
-| frontmatter | **17** + selftest **7** |
+| frontmatter | **18** + selftest **7** |
 | version bump | selftest **19** |
 | plugin and marketplace manifests | **13** |
 | benchmark health | **19** |
 | engineering decision log | **27** |
 | Codex installer and bootstrap | **96** + **33** |
 | context-budget ceiling | **1** |
-| **Total** | **1127** |
+| **Total** | **1133** |
 
 Cases come in three kinds — **no-op** (input the hook must ignore), **block**, and **boundary** (something that resembles what is blocked and must pass). The third is what earns its keep: a verifier with only block cases proves it stops what it should and says nothing about what it lets through, and the second is how guards actually die.
 
@@ -354,6 +354,7 @@ External works used directly, with their licences:
 - **`CLAUDE.md` §1–§4** — condensed from the MIT-licensed [`karpathy-guidelines`](https://github.com/multica-ai/andrej-karpathy-skills), itself derived from Andrej Karpathy's observations on LLM coding pitfalls. §5 and §6 are ours.
 - **The ledger mechanism in §5** — from the CC BY 4.0 [`task-observer`](https://github.com/rebelytics/one-skill-to-rule-them-all), whose argument is that writing the observation down *is* the enforcement.
 - **Engineering, verification and review procedures** — adapted from Lauren Tan's MIT-licensed [`pstack`](https://github.com/cursor/plugins/tree/16541c6bc1ed6c8d808b2f78a33364003e82b967/pstack). The [dev](plugins/harness-dev/NOTICE.md) and [core](plugins/harness-core/NOTICE.md) plugins carry the attribution and license.
+- **`deep-research` skill** — adapted from Google Gemini's Apache-2.0 [`deep-research`](https://github.com/google-gemini/demolab/tree/199811528de7dab339492ea05036cccbd73e27de/skills/deep-research). The [research](plugins/harness-research/NOTICE.md) plugin carries the attribution, the list of changes and the license.
 
 Dependencies are [`superpowers`](https://github.com/obra/superpowers) and the official LSP plugins, under their own licences.
 

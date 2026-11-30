@@ -14,8 +14,8 @@ TRIGGER_RUNS ?= 3
 CONV_TRIALS  ?= 6
 
 # Always-on context the harness costs a consumer, worst case (project scope,
-# every profile). Measured at 5809 in an isolated complete install on
-# 2026-10-18 (macOS, Claude Code 2.1.302); CI independently enforces the ceiling. Headroom is not spare room to fill.
+# every profile). Measured at 5957 in an isolated complete install on
+# 2026-11-30 (macOS, Claude Code 2.1.332); CI independently enforces the ceiling. Headroom is not spare room to fill.
 # Raising the ceiling requires an explicit decision — see scripts/context-budget.sh.
 CONTEXT_CEILING ?= 9000
 

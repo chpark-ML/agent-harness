@@ -79,7 +79,7 @@ Nine categories. **The adoption order is the axis of progress** — guardrails �
 | **0** | Output styles | `plugins/*/output-styles/*.md`, selected by the `outputStyle` scalar | ✅ core 1 ([`Report`](output-styles.md)) — the only layer that reaches the *system prompt* |
 | **0** | Permissions | `settings.json` (merged from a fragment) | ✅ allow 47 / ask 3 / deny 9 ([ADR-0012](adr/0012-test-runners-in-allow.md)) |
 | **1** | Hooks | `plugins/harness-core/hooks/` — registered by `hooks.json` | ✅ 7 (5 blocking, 2 informational) |
-| **1** | Skills | `plugins/*/skills/<name>/SKILL.md` | ✅ core 1 + dev 5 + research 2 + slides 2, with Superpowers 14 and `archify` 1 on top under `dev` — and `ui-ux-pro-max` 7 more when `frontend` is installed |
+| **1** | Skills | `plugins/*/skills/<name>/SKILL.md` | ✅ core 1 + dev 5 + research 3 + slides 2, with Superpowers 14 and `archify` 1 on top under `dev` — and `ui-ux-pro-max` 7 more when `frontend` is installed |
 | **2** | Sub-agents | `.claude/agents/*.md` | ⏳ 1 for the harness itself (`harness-reviewer`) — none for consumers |
 | **3** | Slash commands | `plugins/harness-core/commands/*.md` (what consumers get; `.claude/commands/` is this repository's own copy) | ✅ 1 (`/verify`) |
 | **3** | Executables | `plugins/*/bin/` | ✅ 5 — [`harness-codex`](harness-codex.md) (Codex delivery), `harnessctl` (Claude install, check, remove), [`harness-log`](harness-log.md) (session history → HTML), [`harness-check-claims`](harness-check-claims.md) and [`harness-check-provenance`](harness-check-provenance.md) (claim traceability) |
@@ -146,6 +146,7 @@ The detail behind §3's last three rows (external plugins, external instruments,
 | [`tvhahn/matplotlib-skill`](https://github.com/tvhahn/matplotlib-skill) (MIT) | matplotlib styling guidance | **Neither depend nor build — 2026-08-20** | It covers the ground a matplotlib style library of ours would have covered, and the platform's `dataviz` skill already loads on any chart. A style file is a preference rather than a discipline, so there is nothing here for either column | | 0 |
 | [`archify`](https://github.com/tt-a1i/archify) (MIT) | Architecture, workflow, sequence, dataflow and lifecycle diagrams as validated standalone HTML — the model writes typed JSON, ~22.6k lines of renderer draw it, and `finalize` gates it through a real browser | **Depend — 2026-10-01, under `dev`** | Demand is the owner's stated need, the `claude-video` basis. It has **no plugin manifest and no marketplace** — its only installer is `npx skills add`, §6's second-installer objection — so it is served from **our** marketplace as a `git-subdir` entry pinned to `v3.0.1` (`2ab3cae`). An entry with no `plugin.json` is the manifest, and a root `SKILL.md` loads as one skill. Pinning outside code has precedent (`claude-plugins-official` pins Superpowers); our marketplace doing the serving does not, and [ADR-0009](adr/0009-external-dependencies.md) records the curation that moves to us. Needs Node ≥ 18, which `doctor` reports. Its daily update-notice GET stays on: it installs nothing, and `ARCHIFY_UPDATE_CHECK_DISABLED=1` turns it off | **Measured 2026-10-01: ~167 tok always-on**, `claude plugin details archify` in a scratch `CLAUDE_CONFIG_DIR` after installing `harness-dev` from this tree (inferred ~170 beforehand). ~2.5k on invoke. The install fetches 312 files / 11 MB and **no `node_modules/`**, despite the lockfile. `doctor` from the cache copy: `Archify is ready.` **The body ran end to end before it shipped** — first draft, all four `finalize` gates ([design record](superpowers/specs/2026-10-01-archify-design-md-design.md) §7). **Running the upgrade path found a defect in ours, not theirs**: `plugin update` advances a profile without installing a dependency its new version declares, so a returning machine's `harness-dev` sat at *failed to load*; `install.sh` now installs the dependencies `plugin list --json` reports unsatisfied — only those, since re-installing a present one clears its `auto` flag — and runs `plugin update` on the present ones, because moving the pin does not reach an installed machine through the profile (measured v3.0.0 → v3.0.1). A failed dependency fails the install. **Once upstream tags past `v3.0.1`, the skill's update notice will mention a release consumers cannot take until we move the pin** — accepted, since it installs nothing and says the installed skill is unchanged | **~167 tok measured**, in every default install |
 | [`awesome-design-md`](https://github.com/VoltAgent/awesome-design-md) (MIT) | 74 brand-derived `DESIGN.md` files, installed one at a time into a project root by its CLI, `getdesign` | **Absorb as a convention — designed 2026-10-01, blocked on the budget** | It ships **no skill**, so there is nothing to depend on, and building one around it is §1's second non-goal. What it needs is a convention: read a root `DESIGN.md` before UI work and prefer it over `ui-ux-pro-max`'s generic picks — a `frontend` rule module. Two costs stop it for now: ~200 tok at project scope against the headroom `archify` leaves, and rules not installing at the installer's default user scope, which leaves the rule reaching only `--scope project` consumers | Not measured — the rule is unwritten. The trade it waits on is §8 of the [design record](superpowers/specs/2026-10-01-archify-design-md-design.md) | ~200 inferred |
+| [`deep-research`](https://github.com/google-gemini/demolab/tree/199811528de7dab339492ea05036cccbd73e27de/skills/deep-research) (Google Gemini `demolab`, Apache-2.0) | One 21-line `SKILL.md`, no scripts: a lead agent splits a broad question into 3–5 parallel subagent tracks with a search budget, checks primary sources and writes a cited report with an Unresolved section. Its plugin also ships `gemini-frontend-design` | **Vendor and adapt into `harness-research` 1.1.0 — 2026-11-30** | The owner asked for it on the research side, the [ADR-0015](adr/0015-pstack-native-integration.md) admission basis; no two-incident history is claimed. No skill held the seat: without it, six broad research requests opened `ToolSearch` (first call only). Depending on the whole plugin was out because its second skill lands on `harness-frontend` seats, and depending on the pinned folder (the `archify` shape) would have kept the defects the runs found. The body is kept nearly verbatim; what changed is only what a run showed broken or absent in Claude Code — subagent names, a reported per-track budget, where intermediate files go, chat output under the active style, a `research-notes` hand-off when `STATUS.md` exists, and the house trigger and negative-routing clauses ([design](superpowers/specs/2026-11-30-deep-research-design.md), `plugins/harness-research/NOTICE.md`) | **Routing and execution measured 2026-11-30** — §4b. Routing: 18/18 positives and every neighbour trial unchanged, for both the upstream and the adapted description. Execution: the upstream body overran its budget silently and wrote outside the workspace; the adapted body reports per-track counts that match the transcript. **No report-quality claim** — that needs blind grading | **~150 tok measured** (`claude plugin details`, scratch config), ~690 on invoke |
 
 **The ECC re-review on 2026-10-03 retained four design lessons, without admitting the whole plugin.** Sources below are pinned to the reviewed v2.2.3 commit. These are references for existing work and candidates, not new shipping requirements or evidence that a problem has occurred twice.
 
@@ -300,13 +301,13 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 | Syntax | `make syntax` — parses every shipped script with `bash -n` |
 | Conventions and skills | Human review plus [`harness-reviewer`](../.claude/agents/harness-reviewer.md)'s structural audit |
 
-**Now**: 7 hook verifiers / 267 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 232 assertions, context-budget gate 16, inventory figures 35 + selftest 7, frontmatter 17 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 96 and bootstrap 33, document references 98 files + 23 own cases, documented commands 73 + 19, context-budget ceiling 1 — a total of 1127. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
+**Now**: 7 hook verifiers / 267 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 232 assertions, context-budget gate 16, inventory figures 35 + selftest 7, frontmatter 18 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 96 and bootstrap 33, document references 103 files + 23 own cases, documented commands 73 + 19, context-budget ceiling 1 — a total of 1133. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
 
 **The document-reference checker earned its place on its first run.** The bodies of `pr-review` and `research-notes` gave the checklist's location as `rules/harness/…` — while `pr-create` writes the same location as `.claude/rules/harness/…`. A path that does not resolve from the project root, inside a skill body where nobody was looking. The second ledger occurrence that caused this checker to exist was exactly that kind.
 
 **And it produced three false positives first.** The frozen corpus (`evals/prose-corpus.md`) is a copy of past documents, so its links are relative to the original location, and the relative links in the `declarative/` payload are correct relative to their *post-install* location. All three were removed by fixing the checker — going the other way would have made correct things wrong. The last one especially: the ledger was *quoting a broken link as evidence*, and because inline code was not stripped, the quotation was counted as a real link. **The discipline of adding the opposite-direction case when widening a guard applies here too.**
 
-**Context cost is counted by `make context-budget`.** The following is the complete isolated macOS candidate-install measurement, Claude Code 2.1.302, 2026-10-18, with `--require-plugins`. All 71 shipped files in the changed core 1.27.1, dev 1.6.0, research 1.0.4 and slides 1.7.1 packages were checked byte-for-byte against this tree. Partial measurements do not price the whole harness. CI independently enforces the ceiling on a complete install; plugin estimates can differ by environment.
+**Context cost is counted by `make context-budget`.** The following is the complete isolated macOS install measurement, Claude Code 2.1.332, 2026-11-30, with `--require-plugins`: a scratch `CLAUDE_CONFIG_DIR` assembled the way the CI job does it (this tree's marketplace, `core dev research slides frontend` plus Superpowers), after `research` 1.1.0 added `deep-research`. Partial measurements do not price the whole harness. CI independently enforces the ceiling on a complete install; plugin estimates can differ by environment.
 
 | What | Always loaded | When |
 |---|---|---|
@@ -317,12 +318,12 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 | `output-styles/report.md` | **~173** | while selected |
 | `harness-core` | ~159 | always |
 | `harness-dev` + `superpowers` + `archify` | ~625 + ~706 + ~167 | `dev` |
-| `harness-research` | ~245 | `research` |
+| `harness-research` | ~391 (`deep-research` ~150 of it) | `research` |
 | `harness-slides` | ~373 | `slides` |
-| `harness-frontend` + `ui-ux-pro-max` | ~0 + ~709 | `frontend` |
+| `harness-frontend` + `ui-ux-pro-max` | ~0 + ~711 | `frontend` |
 | **default** (project, `core,dev`) | **~3,940 tok / session** | other profiles are explicit selections |
-| **worst case** (project, every profile) | **~5,809 tok / session** | ceiling 9,000, enforced in CI |
-| Default / every profile at user scope | ~2,572 / ~3,899 | no rules there |
+| **worst case** (project, every profile) | **~5,957 tok / session** | ceiling 9,000, enforced in CI |
+| Default / every profile at user scope | ~2,572 / ~4,047 | no rules there |
 
 **Diet review, 2026-10-03:** removed repeated rationale, duplicated workflow instructions and long examples from the five always-on instruction files; their combined bytes fell from 24,302 to 10,052 (58.6%). The six principles, branch/PR/commit contracts, gap ledger and authorization procedure, review checklist, research document contracts and output-style provenance remain. Repository-only `CLAUDE.md` was condensed separately. All guards, skill descriptions, routing boundaries and zero-context language profiles remain. Core moves to 1.25.0 so consumers receive the managed-rule and style changes; existing user-edited `CLAUDE.md` files are preserved.
 
@@ -341,7 +342,7 @@ So instead of pinning numbers into a document, they moved into **a script that r
 
 **Hooks and LSPs are still zero** (`plugin details` classifies them as "harness-only — no model context cost"). What changed is that the conclusion *only skills cost anything* was wrong — **rules cost more than skills.** Our per-skill unit cost is high (Superpowers: 688 across 14, so ~49 each, against our ~240) because ours carry English and Korean triggers plus negative routing together, and whether that convention earns its cost is measured in §4b. We observed external skills attaching to Korean prompts **on an English description alone**, so this stays an open question.
 
-**Adding is not addition, it is a trade.** There is ~3,191 tok of headroom under the ceiling (complete scratch install, 2026-10-18), and it is there for the next one thing, not to be filled. To go past it, either say what comes out in the same change, or raise `CONTEXT_CEILING` in the Makefile with a reason.
+**Adding is not addition, it is a trade.** There is ~3,043 tok of headroom under the ceiling (complete scratch install, 2026-11-30), and it is there for the next one thing, not to be filled. To go past it, either say what comes out in the same change, or raise `CONTEXT_CEILING` in the Makefile with a reason.
 
 **We also learned there is a second axis.** `skill-creator` is 112 always-on and 10.9k when called — a short description over a huge body. We have built the opposite way. Which is right is decided by call frequency: a frequently triggered skill needs a cheap body, and a rarely used tool needs a cheap description. Design on always-on cost alone and this axis is invisible.
 
@@ -531,6 +532,64 @@ status check. Raw artifacts are retained in the task's
 map, commands, results and limits are recorded here for review. Capability
 limits in the [integration map](#pstack-native-integration) still apply.
 
+### deep-research: routing and execution (2026-11-30)
+
+Measured before and after adapting Google Gemini's `deep-research` into
+`harness-research` (§3b). Claude Code 2.1.332, `model=opus`, `effort=high`.
+The rooms were scratch directories holding the candidate as a project skill —
+the new plugin version cannot be installed before release — with the owner's
+user-scope profiles around it. That room had `harness-dev` 1.3.0, so
+`engineering` and `project-verification` were **absent and their boundary is
+unmeasured**.
+
+**Routing.** `first_tool_call` from `scripts/bench-trigger.py`, three trials per
+prompt, the same prompts in a room with and without the skill. Upstream
+description, 17 prompts: the six broad research requests fired **18/18** with
+the skill and **0/18** without it, where they opened `ToolSearch` (first call only;
+later calls not observed) (Fisher exact p ≈ 2×10⁻¹⁰); the ten neighbour prompts opened exactly the
+same first call in both rooms, **30/30** (`ecosystem-review` ×2,
+`research-notes`, `repro-checklist`, `results-deck`, `manuscript-audit`,
+`systematic-debugging`, `brainstorming`, a factual question and a one-paper
+summary). One label was wrong: "find a recent survey and summarise it" stayed a
+direct search 0/3, which is right for a single-source lookup, so it became a
+negative. The adapted description on the 12-case set
+(`evals/trigger/deep-research.json`): positives **18/18**, negatives **18/18**
+identical to the no-skill room. The named positive ("deep research 해줘") is
+the control. This is the opening route in that room, not task quality.
+
+**Execution.** One run per row, `--max-budget-usd 8`, cost as the CLI's
+`total_cost_usd` (whether subagent spend is included was not checked). "Web
+calls" are counted from the transcript per track; v1–v3 are successive revisions
+of the adapted body, each change driven by the row before it; **shipped** is the
+exact file in this tree, run in a git fixture holding a `STATUS.md`.
+
+| Body | Topic | Time | Cost | Web calls per track | Report states the budget | Intermediate files | Note set |
+|---|---|---|---|---|---|---|---|
+| upstream | LLM-as-a-judge (ko) | 2 m 50 s | $1.60 | 14 / 9 / 10 / 8 | no | `/tmp/pl_out/` | — |
+| upstream | synthetic data (ko) | 3 m 27 s | $2.02 | 10 / 10 / 10 | no | none | not looked for |
+| upstream | test-time compute (en) | 2 m 22 s | $1.21 | 11 / **18** / **13** | "about 10" — overrun hidden | none | — |
+| v1 | synthetic data (ko) | 4 m 49 s | $2.34 | 10 / 10 / 10 / 6 | yes, matches | none | not looked for |
+| v1 | test-time compute (en) | 3 m 43 s | $2.56 | ±1 of the report once `curl` calls count | yes | **working tree** (`research/track*/`) | — |
+| v2 | synthetic data (ko) | 3 m 29 s | $1.94 | 10 / 10 / 10 | yes, matches | **working tree** (`trackB/`) | found, hand-off offered |
+| v3 | test-time compute (en) | 3 m 17 s | $1.78 | 10 / 10 / **14** / **15** / 10 | yes, both overruns flagged | `mktemp -d` | looked for, none |
+| **shipped** | synthetic data (ko) | 4 m 00 s | $1.75 | 5 / 10 / 5 / 10 / 10 | yes, ±1, none over | `mktemp -d`, fixture repo clean | found, hand-off offered |
+
+What the rows established, and no more: the upstream body routes and runs in
+Claude Code without its Antigravity subagent names, but overruns silently and
+leaves files where a subagent chooses; the adapted body makes the budget
+visible, keeps intermediate files out of the working tree (v3), and offers the `research-notes`
+hand-off when `STATUS.md` exists (v2). The v3 run also found helpers leaving
+failed fetches out of their counts — fourteen of them bare `arxiv.org/…` URLs
+that failed validation — so the body now asks for failed calls to be counted
+and for full `https://` URLs; the shipped run had no failed validation and no
+overrun, which is one run, not a rate. `STATUS.md` was never modified. **No
+report-quality comparison was made**; that needs blind grading of paired
+reports, and one run per row cannot separate a body change from run-to-run
+variation in anything but the binary checks above. The raw artefacts — routing
+JSON and stream-json transcripts — lived only in that session's scratch
+directory and are not retained; the counts, commands and limits written here are
+the record.
+
 ### Do the Korean triggers earn their cost? (pilot, 2026-08-08)
 
 The Korean triggers in a skill description take a fifth of a typical skill description, and their value had never been measured. **Counted from the `한국어 트리거:` label through the period closing the last quoted phrase, the five clauses are 410 characters** (52 · 52 · 82 · 92 · 132) — an earlier figure of 565 is not reproducible under that rule or any obvious neighbour of it, so it is replaced here by the number and the boundary that produced it. Each description also ends with a Korean negative-routing sentence outside this count; those add 198 characters and have never been measured at all. A pilot ran on `results-deck` — **the single variable is the 133-character `한국어 트리거: '...'` clause**, with the English description, the negative-routing clause and the body byte-identical. `harness-slides` was disabled and both arms were project skills (§4b trap 3 — an installed skill cannot be measured through a stand-in).
@@ -707,7 +766,7 @@ The two tiers are unchanged: **managed** (overwritten on reinstall — currently
 │   │       └── rules/{core,dev,research}/*.md
 │   ├── harness-dev/            # engineering, review, ecosystem and verification + deps: core, superpowers, archify
 │   │   └── skills/engineering/ # SKILL.md, task references and scripts/decision-log.sh
-│   ├── harness-research/       # skills/{research-notes,repro-checklist} + deps: core
+│   ├── harness-research/       # skills/{research-notes,repro-checklist,deep-research} + deps: core
 │   ├── harness-slides/         # deps: core — results-deck + manuscript-audit skills
 │   ├── harness-frontend/       # deps: core, ui-ux-pro-max — one manifest, no files
 │   ├── harness-python/         # deps: core, pyright-lsp

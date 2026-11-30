@@ -27,7 +27,7 @@
     {
       "name": "harness-research",
       "displayName": "Harness Research",
-      "description": "Research profile: core plus the five-document note discipline and a reproducibility checklist",
+      "description": "Research profile: core plus the five-document note discipline, a reproducibility checklist and a multi-agent deep-research procedure",
       "source": "./plugins/harness-research",
       "category": "development"
     },
