@@ -15,7 +15,7 @@ make verify-all              # everything, plus the published check total
 make verify BASH=/bin/bash   # macOS bash 3.2 — the floor, required before merge
 ```
 
-Both must pass. CI runs the first on Ubuntu, the second on macOS, and validates plugin manifests in a third job.
+Both must pass. CI runs the first on Ubuntu, the second on macOS, validates plugin manifests in a third job, and on pull requests checks the version-bump range in a fourth.
 
 ---
 
@@ -163,4 +163,4 @@ The published figure was once wrong by 3.6× because the table counted plugin sk
 
 A benchmark that gates CI becomes a test, and then it gets written to pass instead of written to inform. The guard benchmark is expected to score below 100% — the misses are the report.
 
-**Before concluding anything from a negative result, confirm the mechanism could have fired.** Nine instrument failures are catalogued in §4b, and every one of them printed a clean zero that looked exactly like a real finding.
+**Before concluding anything from a negative result, confirm the mechanism could have fired.** Ten instrument failures are catalogued in §4b, and every one of them printed a clean zero that looked exactly like a real finding.
