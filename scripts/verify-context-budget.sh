@@ -44,9 +44,12 @@ done
 
 # The published figures. Rewritten per case; the phrasing has to match the
 # patterns context-budget.sh greps for.
-publish() { # <number>
-  printf 'project scope with everything is **~%s tok per session** x\n' "$1" > "$FIX/README.md"
-  printf '프로젝트 스코프 전 프로파일은 **~%s tok / 세션** 이다\n' "$1" > "$FIX/README.ko.md"
+publish() { # <number> [badge] — the badge defaults to the number rounded to 0.1k
+  local badge="${2:-$(( ($1 + 50) / 100 / 10 )).$(( ($1 + 50) / 100 % 10 ))}"
+  printf '<img src="https://img.shields.io/badge/Claude%%20context-%sk%%2F9k-informational">\n' "$badge" \
+    | tee "$FIX/README.ko.md" > "$FIX/README.md"
+  printf 'project scope with everything is **~%s tok per session** x\n' "$1" >> "$FIX/README.md"
+  printf '프로젝트 스코프 전 프로파일은 **~%s tok / 세션** 이다\n' "$1" >> "$FIX/README.ko.md"
   printf '| **worst case** (project, every profile) | **~%s tok / session** | ceiling 9,000 |\n' "$1" \
     > "$FIX/docs/agent-layer.md"
   printf '# Measured at %s in CI\n' "$1" > "$FIX/Makefile"
@@ -144,6 +147,22 @@ run_budget --ceiling 99999 --require-plugins
 check_eq "a wrong published number warns rather than fails" 0 "$RC"
 case "$OUT" in *warn*) ok "...and says so on the warn line" ;; *) bad "...and says so on the warn line" ;; esac
 case "$OUT" in *FAIL*) bad "...and does not print FAIL" ;; *) ok "...and does not print FAIL" ;; esac
+
+# ---- 5b. the README badge is a published figure too -------------------------
+# It drifted twice while every sentence was right (2026-10-18: 5.3k, 2026-11-30:
+# 5.8k after the worst case moved to 5,957), because nothing read it. Same
+# policy as the sentences: a mismatch warns, it never fails.
+echo
+echo "published badge"
+run_budget --ceiling 99999
+W="$(worst_of)"
+publish "$W"
+run_budget --ceiling 99999 --require-plugins
+case "$OUT" in *"badge"*warn*|*"warn"*badge*) bad "a badge matching the worst case passes quietly" ;; *) ok "a badge matching the worst case passes quietly" ;; esac
+publish "$W" "0.1"
+run_budget --ceiling 99999 --require-plugins
+case "$OUT" in *"warn  README.md — badge"*) ok "a stale badge warns, naming the file" ;; *) bad "a stale badge warns, naming the file" ;; esac
+check_eq "...and still does not fail" 0 "$RC"
 
 # ---- 6. the ceiling is the gate ---------------------------------------------
 echo
