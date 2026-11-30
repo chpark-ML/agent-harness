@@ -225,7 +225,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
       <p class="eyebrow">chpark-ML/agent-harness · Claude Code와 Codex 공통 작업 하네스</p>
       <h1>Agent Harness 개요</h1>
       <p class="lede">가드 훅·스킬·실행파일은 Claude Code 플러그인으로 배포하고, 플러그인이 나르지 못하는 권한·<code>CLAUDE.md</code>·rules는 <code>harnessctl</code>이 되돌릴 수 있게 설치합니다. 같은 스킬 본문은 <code>harness-codex</code>가 Codex에도 전달합니다. 남이 이미 만든 것은 의존성으로 들이고, 넣은 규칙은 stock Claude Code와 대조해 측정합니다.</p>
-      <p class="later">기준 트리는 <code>origin/main</code>의 <code>eb602d0</code>에 이번 브랜치 <code>feat-deep-research</code>를 더한 것입니다. 범위·인벤토리·백로그의 단일 출처는 <code>docs/agent-layer.md</code>입니다(ADR-0004). 숫자 아래 회색 글씨는 그 숫자를 읽은 파일입니다.</p>
+      <p class="later">기준 트리는 2026-11-30에 #107–#111을 머지한 뒤의 <code>main</code>입니다. 범위·인벤토리·백로그의 단일 출처는 <code>docs/agent-layer.md</code>입니다(ADR-0004). 숫자 아래 회색 글씨는 그 숫자를 읽은 파일입니다.</p>
     </header>
 
     <!-- ============================== 한눈에 보기 ============================== -->
@@ -258,7 +258,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
               <tr><td class="m">0</td><td>출력 스타일</td><td><code>plugins/*/output-styles/*.md</code></td><td><span class="chip ok">운영</span> core 1 (<code>Report</code>). 시스템 프롬프트에 닿는 유일한 층</td></tr>
               <tr><td class="m">0</td><td>권한</td><td><code>settings.json</code> (fragment 병합)</td><td><span class="chip ok">운영</span> allow 47 / ask 3 / deny 9</td></tr>
               <tr><td class="m">1</td><td>훅</td><td><code>plugins/harness-core/hooks/</code></td><td><span class="chip ok">운영</span> 7 (차단 5, 정보 2)</td></tr>
-              <tr><td class="m">1</td><td>스킬</td><td><code>plugins/*/skills/&lt;name&gt;/SKILL.md</code></td><td><span class="chip ok">운영</span> core 1 + dev 5 + research 3 + slides 2. research의 <code>deep-research</code>는 이번 브랜치에서 추가</td></tr>
+              <tr><td class="m">1</td><td>스킬</td><td><code>plugins/*/skills/&lt;name&gt;/SKILL.md</code></td><td><span class="chip ok">운영</span> core 1 + dev 5 + research 3 + slides 2. research의 <code>deep-research</code>는 2026-11-30 추가(#107)</td></tr>
               <tr><td class="m">2</td><td>서브에이전트</td><td><code>.claude/agents/*.md</code></td><td><span class="chip hold">보류</span> 컨슈머용 없음. 하네스 자체용 <code>harness-reviewer</code> 1</td></tr>
               <tr><td class="m">3</td><td>슬래시 커맨드</td><td><code>plugins/harness-core/commands/</code></td><td><span class="chip ok">운영</span> 1 (<code>/verify</code>)</td></tr>
               <tr><td class="m">3</td><td>실행파일</td><td><code>plugins/*/bin/</code></td><td><span class="chip ok">운영</span> 5</td></tr>
@@ -300,7 +300,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
           <div class="svg-wrap">
             <svg viewBox="0 0 1080 456" role="img" aria-labelledby="pm-t pm-d">
               <title id="pm-t">agent-harness 플러그인과 의존성</title>
-              <desc id="pm-d">가운데 줄에 프로파일 플러그인 다섯 묶음이 있습니다. harness-dev 1.6.0, 이번 브랜치에서 1.0.4에서 1.1.0으로 올라가는 harness-research, harness-slides 1.7.1, harness-frontend 1.0.0, 언어 프로파일 일곱 개 1.0.0. 모두 아래의 harness-core 1.27.1에 의존합니다. 위 줄은 외부 의존입니다. harness-dev는 superpowers와 archify v3.0.1에, harness-frontend는 ui-ux-pro-max에, 언어 프로파일은 공식 LSP 플러그인에 의존합니다. harness-slides와 slides-grab 사이의 점선은 플러그인 의존성이 아니라 doctor가 PATH만 확인하는 npm 도구라는 뜻입니다.</desc>
+              <desc id="pm-d">가운데 줄에 프로파일 플러그인 다섯 묶음이 있습니다. harness-dev 1.6.0, harness-research 1.1.0, harness-slides 1.7.1, harness-frontend 1.0.0, 언어 프로파일 일곱 개 1.0.0. 모두 아래의 harness-core 1.28.0에 의존합니다. 위 줄은 외부 의존입니다. harness-dev는 superpowers와 archify v3.0.1에, harness-frontend는 ui-ux-pro-max에, 언어 프로파일은 공식 LSP 플러그인에 의존합니다. harness-slides와 slides-grab 사이의 점선은 플러그인 의존성이 아니라 doctor가 PATH만 확인하는 npm 도구라는 뜻입니다.</desc>
               <defs>
                 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
               </defs>
@@ -333,7 +333,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
 
               <rect class="node new" x="230" y="160" width="200" height="86" rx="10"/>
               <text class="t" x="246" y="186">harness-research</text>
-              <text class="s" x="246" y="207">1.0.4 → 1.1.0 · 역할</text>
+              <text class="s" x="246" y="207">1.1.0 · 역할</text>
               <text class="s nw" x="246" y="228">스킬 2 + deep-research</text>
 
               <rect class="node" x="440" y="160" width="200" height="86" rx="10"/>
@@ -371,7 +371,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
             </svg>
           </div>
           <figcaption>
-            <span>실선 화살표는 각 <code>plugin.json</code>의 <code>dependencies</code>입니다(의존하는 쪽 → 의존 대상). 점선은 플러그인 의존성이 아니라 <code>harnessctl doctor</code>가 PATH만 확인하는 npm 도구입니다. 언어 프로파일 7개는 <code>python</code>·<code>typescript</code>·<code>csharp</code>·<code>cpp</code>·<code>lua</code>·<code>swift</code>·<code>kotlin</code>이고 각각 공식 LSP 플러그인 하나(<code>pyright-lsp</code>, <code>typescript-lsp</code>, <code>csharp-lsp</code>, <code>clangd-lsp</code>, <code>lua-lsp</code>, <code>swift-lsp</code>, <code>kotlin-lsp</code>)를 선언합니다. 보라색 테두리는 이번 브랜치의 변경입니다.</span>
+            <span>실선 화살표는 각 <code>plugin.json</code>의 <code>dependencies</code>입니다(의존하는 쪽 → 의존 대상). 점선은 플러그인 의존성이 아니라 <code>harnessctl doctor</code>가 PATH만 확인하는 npm 도구입니다. 언어 프로파일 7개는 <code>python</code>·<code>typescript</code>·<code>csharp</code>·<code>cpp</code>·<code>lua</code>·<code>swift</code>·<code>kotlin</code>이고 각각 공식 LSP 플러그인 하나(<code>pyright-lsp</code>, <code>typescript-lsp</code>, <code>csharp-lsp</code>, <code>clangd-lsp</code>, <code>lua-lsp</code>, <code>swift-lsp</code>, <code>kotlin-lsp</code>)를 선언합니다. 보라색 테두리는 2026-11-30 머지(#107)로 바뀐 부분입니다.</span>
             <span class="src">출처: .claude-plugin/marketplace.json · plugins/*/.claude-plugin/plugin.json · docs/agent-layer.md §3, §8 · docs/superpowers/specs/2026-11-30-deep-research-design.md</span>
           </figcaption>
         </figure>
@@ -382,7 +382,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
             <tbody>
               <tr><td class="m">harness-core</td><td class="m">1.28.0</td><td>항상</td><td>훅 7, <code>pr-create</code>, <code>/verify</code>, 실행파일 5, <code>Report</code> 스타일, <code>CLAUDE.md</code>, <code>workflow.md</code>, 권한</td><td>—</td><td class="n">~1,700</td></tr>
               <tr><td class="m">harness-dev</td><td class="m">1.6.0</td><td>역할</td><td>스킬 5, <code>review.md</code></td><td>core, <code>superpowers</code>, <code>archify</code></td><td class="n">+2,240</td></tr>
-              <tr class="new-row"><td class="m">harness-research</td><td class="m">1.0.4 → 1.1.0</td><td>역할</td><td>스킬 2 + <code>deep-research</code> <span class="tag new">이번 브랜치에서 추가</span>, <code>notes.md</code></td><td>core</td><td class="n">+933</td></tr>
+              <tr class="new-row"><td class="m">harness-research</td><td class="m">1.1.0</td><td>역할</td><td>스킬 2 + <code>deep-research</code> <span class="tag new">#107에서 추가</span>, <code>notes.md</code></td><td>core</td><td class="n">+933</td></tr>
               <tr><td class="m">harness-slides</td><td class="m">1.7.1</td><td>산출물</td><td>스킬 2. 렌더링은 <code>slides-grab</code>(npm)에 맡김</td><td>core</td><td class="n">+373</td></tr>
               <tr><td class="m">harness-frontend</td><td class="m">1.0.0</td><td>도메인</td><td>manifest 한 장, 자체 파일 없음</td><td>core, <code>ui-ux-pro-max</code></td><td class="n">+711</td></tr>
               <tr><td class="m">harness-python 외 6</td><td class="m">1.0.0</td><td>언어</td><td>manifest 한 장. LSP는 해당 파일이 있을 때만 붙음</td><td>core + 공식 LSP 하나</td><td class="n">0</td></tr>
@@ -517,7 +517,7 @@ git clone https://github.com/chpark-ML/agent-harness &amp;&amp; bash agent-harne
             <tbody>
               <tr><td><b>개발 기본</b></td><td>(없음)</td><td><code>core,dev</code>: 가드, 개발 규약, PR 흐름, Superpowers, archify</td></tr>
               <tr><td>Python 개발</td><td><code>--profile dev,python</code></td><td>개발 + Python LSP. TypeScript/JavaScript는 <code>typescript</code></td></tr>
-              <tr><td>연구</td><td><code>--profile research</code></td><td>연구 노트와 재현성 (이번 브랜치부터 <code>deep-research</code> 포함)</td></tr>
+              <tr><td>연구</td><td><code>--profile research</code></td><td>연구 노트와 재현성 (<code>deep-research</code> 포함)</td></tr>
               <tr><td>연구 + 발표</td><td><code>--profile research,slides</code></td><td>연구 + 덱·원고 수치 추적</td></tr>
               <tr><td>프런트엔드</td><td><code>--profile dev,frontend,typescript</code></td><td>개발 + UI/UX 참고 + TypeScript LSP</td></tr>
               <tr><td>게임·앱</td><td><code>--profile dev,csharp</code></td><td>스택에 따라 <code>csharp</code>, <code>cpp</code>, <code>lua</code>, <code>swift</code>, <code>kotlin</code></td></tr>
@@ -670,7 +670,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
               <tr><td class="m">project-verification</td><td>dev</td><td>기존 실행 명령에서 프로젝트 소유의 검증 스킬과 feature map을 만들거나 갱신. '이 프로젝트 검증 스킬 만들어줘', '실행 검증 절차 정리해줘'</td><td>가드 테스트 → <code>/verify</code>, 버그 → <code>systematic-debugging</code></td><td class="n">12/12</td></tr>
               <tr><td class="m">research-notes</td><td>research</td><td>5문서 노트 세트(<code>STATUS</code>, <code>experiment_plan</code>, <code>FINDINGS</code>, <code>ARTIFACTS</code>, <code>review_log</code>)를 만들거나 결과를 맞는 파일에 기록. '연구 노트 세팅', '이 결과 기록해줘'</td><td>실행 셋업 → <code>repro-checklist</code></td><td class="n">12/12</td></tr>
               <tr><td class="m">repro-checklist</td><td>research</td><td>인용될 실행 전에 seed·환경·config를 점검하고 다시 돌릴 수 있게 기록. '재현성 점검', '시드 고정', '재현이 안 돼'</td><td>노트 구조 → <code>research-notes</code></td><td class="n">12/12</td></tr>
-              <tr class="new-row"><td class="m">deep-research<br><span class="tag new">이번 브랜치에서 추가</span></td><td>research</td><td>넓은 리서치 질문을 3–5개 병렬 서브에이전트 트랙으로 나누고 검색 예산 안에서 조사함. 1차 출처로 검증한 뒤 인용과 Unresolved 절이 있는 보고서를 씀. '깊게 조사해줘', '선행연구 조사해줘', '여러 출처 교차해서 조사해줘', '비교 조사해줘'. 단순 사실 확인이나 출처 하나 요약에는 쓰지 않음. Google Gemini 팀의 <code>google-gemini/demolab</code> <code>skills/deep-research</code>(Apache-2.0, 커밋 <code>1998115</code>)를 가져와, 실행 측정에서 깨졌거나 Claude Code에 없는 부분만 고침</td><td>기록 → <code>research-notes</code>, 재현 → <code>repro-checklist</code>, 발표 → <code>results-deck</code>, 외부 도구 도입 판정 → <code>ecosystem-review</code></td><td class="n">양성 18/18<br><span class="muted">이웃 30회 중 0회 가로챔</span></td></tr>
+              <tr class="new-row"><td class="m">deep-research<br><span class="tag new">#107에서 추가</span></td><td>research</td><td>넓은 리서치 질문을 3–5개 병렬 서브에이전트 트랙으로 나누고 검색 예산 안에서 조사함. 1차 출처로 검증한 뒤 인용과 Unresolved 절이 있는 보고서를 씀. '깊게 조사해줘', '선행연구 조사해줘', '여러 출처 교차해서 조사해줘', '비교 조사해줘'. 단순 사실 확인이나 출처 하나 요약에는 쓰지 않음. Google Gemini 팀의 <code>google-gemini/demolab</code> <code>skills/deep-research</code>(Apache-2.0, 커밋 <code>1998115</code>)를 가져와, 실행 측정에서 깨졌거나 Claude Code에 없는 부분만 고침</td><td>기록 → <code>research-notes</code>, 재현 → <code>repro-checklist</code>, 발표 → <code>results-deck</code>, 외부 도구 도입 판정 → <code>ecosystem-review</code></td><td class="n">양성 18/18<br><span class="muted">이웃 30회 중 0회 가로챔</span></td></tr>
               <tr><td class="m">results-deck</td><td>slides</td><td>저장소 산출물로 덱 개요를 만듦. 모든 숫자가 실행으로 추적되며 렌더링은 <code>slides-grab</code>에 넘김. '결과 발표자료 만들어줘', '릴리스 정리해서 보고 자료로'</td><td>렌더링·디자인·PDF → <code>slides-grab</code> 스킬</td><td class="n">11/12</td></tr>
               <tr><td class="m">manuscript-audit</td><td>slides</td><td>투고 전 원고의 숫자를 <code>ARTIFACTS.md</code>와 실행에 두 번 대조하고, 원고는 고치지 않고 순위 목록으로 보고. '논문 수치 검증해줘', '이 표 어디서 나온 거야'</td><td>발표 → <code>results-deck</code>, 기록 → <code>research-notes</code></td><td class="n">12/12</td></tr>
             </tbody>
@@ -866,7 +866,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
               <tr><td><code>output-styles/report.md</code></td><td class="n">~173</td><td>선택된 동안</td></tr>
               <tr><td><code>harness-core</code></td><td class="n">~159</td><td>항상</td></tr>
               <tr><td><code>harness-dev</code> + <code>superpowers</code> + <code>archify</code></td><td class="n">~625 + ~706 + ~167</td><td><code>dev</code></td></tr>
-              <tr class="new-row"><td><code>harness-research</code></td><td class="n">~391</td><td><code>research</code>. 그중 <code>deep-research</code> ~150 <span class="tag new">이번 브랜치에서 추가</span></td></tr>
+              <tr class="new-row"><td><code>harness-research</code></td><td class="n">~391</td><td><code>research</code>. 그중 <code>deep-research</code> ~150 <span class="tag new">#107에서 추가</span></td></tr>
               <tr><td><code>harness-slides</code></td><td class="n">~373</td><td><code>slides</code></td></tr>
               <tr><td><code>harness-frontend</code> + <code>ui-ux-pro-max</code></td><td class="n">~0 + ~711</td><td><code>frontend</code></td></tr>
               <tr class="sum"><td>기본 (project, <code>core,dev</code>)</td><td class="n">~3,940</td><td>세션당</td></tr>
@@ -897,7 +897,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
             <tr><td class="m">claude-video</td><td><code>/watch</code>: 영상 → 장면 프레임 + 자막</td><td><span class="chip hold">승인, 대기</span></td><td>2026-08-13 승인. ffmpeg 8에서 제거된 옵션을 쓰는 업스트림 결함이 고쳐지면 dev 의존성으로 들어감. 아직 미포함</td></tr>
             <tr><td class="m">pstack (MIT)</td><td>Cursor의 엔지니어링 워크플로</td><td><span class="chip info">설치 안 함, 절차 흡수</span></td><td>dev 기본 체크포인트, <code>engineering</code>, <code>project-verification</code>, <code>pr-review</code>의 근거 패스로 통합. 구현 주체는 Superpowers 하나로 유지</td></tr>
             <tr><td class="m">karpathy-guidelines · task-observer</td><td>LLM 코딩 함정 4원칙 (MIT) · 관찰 원장 (CC BY 4.0)</td><td><span class="chip info">설치 안 함, 본문 흡수</span></td><td><code>CLAUDE.md</code> §1–4와 §5의 원장 방식</td></tr>
-            <tr class="new-row"><td class="m">google-gemini/demolab deep-research</td><td>리드 에이전트 + 병렬 서브에이전트 리서치 스킬 (Apache-2.0) <span class="tag new">이번 브랜치에서 추가</span></td><td><span class="chip ok">본문 가져옴 (research)</span></td><td>21줄 <code>SKILL.md</code> 하나를 가져와 실행 측정에서 드러난 결함(검색 예산 초과, 작업 공간 밖 쓰기 등)만 고침. 같은 플러그인의 <code>gemini-frontend-design</code>이 frontend 자리와 겹쳐 플러그인 전체는 후보에서 뺌</td></tr>
+            <tr class="new-row"><td class="m">google-gemini/demolab deep-research</td><td>리드 에이전트 + 병렬 서브에이전트 리서치 스킬 (Apache-2.0) <span class="tag new">#107에서 추가</span></td><td><span class="chip ok">본문 가져옴 (research)</span></td><td>21줄 <code>SKILL.md</code> 하나를 가져와 실행 측정에서 드러난 결함(검색 예산 초과, 작업 공간 밖 쓰기 등)만 고침. 같은 플러그인의 <code>gemini-frontend-design</code>이 frontend 자리와 겹쳐 플러그인 전체는 후보에서 뺌</td></tr>
             <tr><td class="m">mattpocock/skills · get-shit-done</td><td>워크플로 스킬 모음 · spec 기반 루프</td><td><span class="chip no">함께 설치 안 함</span></td><td>Superpowers와 같은 생애주기 단계에서 겹침. 자체 설치기가 두 번째 설치기가 됨</td></tr>
             <tr><td class="m">ECC · compound-engineering</td><td>대형 하네스 · 6단계 루프</td><td><span class="chip no">기각</span></td><td>ECC 전체는 약 31,478 tok으로 천장의 3.5배. compound-engineering은 약 2,354 tok으로 측정 당시(2026-08-18) 남은 여유의 2.2배였고, Superpowers와 같은 단계에서 겹침</td></tr>
             <tr><td class="m">caveman · headroom · omniroute</td><td>출력 압축 · 입력 압축 · 게이트웨이</td><td><span class="chip no">기각</span></td><td>가치가 프록시 층에 있음. 하네스가 아니라 보안 결정</td></tr>
@@ -961,7 +961,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
 │   │       ├── templates/{protected,allowed}-paths.txt, gh-account.txt
 │   │       └── rules/{core,dev,research}/*.md
 │   ├── harness-dev/            <span class="c"># 스킬 5 · 의존: core, superpowers, archify</span>
-│   ├── harness-research/       <span class="c"># skills/{research-notes,repro-checklist}</span> <span class="nw">+ deep-research (이번 브랜치)</span>
+│   ├── harness-research/       <span class="c"># skills/{research-notes,repro-checklist}</span> <span class="nw">+ deep-research (#107)</span>
 │   ├── harness-slides/         <span class="c"># results-deck, manuscript-audit</span>
 │   ├── harness-frontend/       <span class="c"># manifest 한 장 · 의존: core, ui-ux-pro-max</span>
 │   ├── harness-python/         <span class="c"># 의존: core, pyright-lsp</span>
