@@ -38,9 +38,9 @@
 set -uo pipefail
 
 MARKETPLACE_NAME="agent-harness"
-# Registered by install.sh whenever the profile list includes frontend, which
-# since 2026-08-19 is the default. Named here so the report below can tell it
-# apart from a marketplace the user added.
+# Registered by install.sh whenever the profile list includes frontend — the
+# default from 2026-08-19, opt-in again since 2026-10-03. Named here so the
+# report below can tell it apart from a marketplace the user added.
 UIUX_MARKETPLACE="ui-ux-pro-max-skill"
 SCOPE="user"
 AGENT_TARGET=claude

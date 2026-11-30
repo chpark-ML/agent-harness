@@ -36,7 +36,7 @@ The conditions under which it stays silent are the core property of this hook. C
 
 ## Bypass
 
-There is nothing to bypass; it does not block. Registration lives in the plugin's `hooks.json` rather than `settings.json`, so it cannot be turned off by editing settings — disabling the plugin (`harness-core` in `/plugin`) is the only route, and that takes the other five hooks with it. If the content is the problem, change the script in the harness repository.
+There is nothing to bypass; it does not block. Registration lives in the plugin's `hooks.json` rather than `settings.json`, so it cannot be turned off by editing settings — disabling the plugin (`harness-core` in `/plugin`) is the only route, and that takes the other six hooks with it. If the content is the problem, change the script in the harness repository.
 
 ## Limits
 

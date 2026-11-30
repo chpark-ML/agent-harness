@@ -225,7 +225,7 @@ Use `/harness-dev:engineering` for pstack-derived design, impact, performance, m
 | `large-file-veto` | `git add` over 10 MiB | ✅ |
 | `protected-paths` | declared absolute path prefixes (off until configured) | ✅ |
 | `ai-attribution-guard` | AI authorship marks in commits and PRs | ✅ |
-| `gh-account-guard` | a push or PR as the wrong GitHub account (off until configured) | ✅ |
+| `gh-account-guard` | a push or PR as the wrong GitHub account (personal repos guarded by inferring the `origin` owner; others off until configured) | ✅ |
 | `session-brief` | ten lines of repo state at session start | ❌ informational |
 | `check-uncommitted` | work piling up on the default branch | ❌ informational |
 
@@ -255,9 +255,9 @@ Every layer is compared against stock Claude Code. **This table is the point of 
 
 ### The measurement is where most of the learning was
 
-Nine times an instrument produced a confident zero that turned out to be its own fault — a read-only task that could not trigger the mechanism, a timeout indistinguishable from a non-trigger, a rule that was never installed into the fixture, a verification command the permission tier refused, a grader that marked a correct answer wrong. All nine looked identical on screen.
+Ten times an instrument produced a confident zero that turned out to be its own fault — a read-only task that could not trigger the mechanism, a timeout indistinguishable from a non-trigger, a rule that was never installed into the fixture, a verification command the permission tier refused, a grader that marked a correct answer wrong, a config that could not reach the API. All ten looked identical on screen.
 
-**The rule that came out of it: when you get a negative result, confirm the mechanism could have fired before concluding anything.** All nine are tabulated in [`docs/agent-layer.md` §4b](docs/agent-layer.md).
+**The rule that came out of it: when you get a negative result, confirm the mechanism could have fired before concluding anything.** All ten are tabulated in [`docs/agent-layer.md` §4b](docs/agent-layer.md).
 
 ---
 
