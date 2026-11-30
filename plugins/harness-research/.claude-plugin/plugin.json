@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "harness-research",
   "displayName": "Harness Research",
-  "version": "1.0.4",
-  "description": "Research profile: the five-document note discipline and a reproducibility checklist",
+  "version": "1.1.0",
+  "description": "Research profile: the five-document note discipline, a reproducibility checklist and a multi-agent deep-research procedure",
   "author": {
     "name": "chpark-ML"
   },
