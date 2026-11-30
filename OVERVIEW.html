@@ -232,7 +232,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
     <section id="glance" aria-labelledby="glance-h">
       <h2 id="glance-h">한눈에 보기</h2>
       <div class="stats">
-        <div class="stat"><span class="num">1136</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
+        <div class="stat"><span class="num">1166</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
         <div class="stat"><span class="num">33/35</span><span class="lab">사고 차단</span><span class="sub">대가는 정상 작업 오탐 2/30</span></div>
         <div class="stat"><span class="num">59/60</span><span class="lab">스킬 라우팅</span><span class="sub">최초 스킬 5개 × 프롬프트 12개</span></div>
         <div class="stat"><span class="num">~5,957</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. deep-research 포함</span></div>
@@ -352,7 +352,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
               <text class="s" x="876" y="228">파일 없음, manifest 1장</text>
 
               <rect class="node core" x="20" y="316" width="1040" height="124" rx="12"/>
-              <text class="t big" x="40" y="346">harness-core 1.27.1</text>
+              <text class="t big" x="40" y="346">harness-core 1.28.0</text>
               <text class="s" x="40" y="372">플러그인 캐시: 가드 훅 7 · 스킬 pr-create · 커맨드 /verify · 실행파일 5 · 출력 스타일 Report · 검증기</text>
               <text class="s" x="40" y="396">declarative/ → harnessctl init: 권한 3티어 · settings 스칼라 3 · CLAUDE.md · rules/{core,dev,research} · 템플릿</text>
               <text class="s" x="40" y="420">harness-codex: 같은 스킬 본문과 원칙·규칙을 Codex의 .agents/skills와 AGENTS.md로 전달</text>
@@ -380,7 +380,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
           <table class="tbl">
             <thead><tr><th>플러그인</th><th>버전</th><th>축</th><th>더하는 것</th><th>의존성</th><th class="n">상시 컨텍스트</th></tr></thead>
             <tbody>
-              <tr><td class="m">harness-core</td><td class="m">1.27.1</td><td>항상</td><td>훅 7, <code>pr-create</code>, <code>/verify</code>, 실행파일 5, <code>Report</code> 스타일, <code>CLAUDE.md</code>, <code>workflow.md</code>, 권한</td><td>—</td><td class="n">~1,700</td></tr>
+              <tr><td class="m">harness-core</td><td class="m">1.28.0</td><td>항상</td><td>훅 7, <code>pr-create</code>, <code>/verify</code>, 실행파일 5, <code>Report</code> 스타일, <code>CLAUDE.md</code>, <code>workflow.md</code>, 권한</td><td>—</td><td class="n">~1,700</td></tr>
               <tr><td class="m">harness-dev</td><td class="m">1.6.0</td><td>역할</td><td>스킬 5, <code>review.md</code></td><td>core, <code>superpowers</code>, <code>archify</code></td><td class="n">+2,240</td></tr>
               <tr class="new-row"><td class="m">harness-research</td><td class="m">1.0.4 → 1.1.0</td><td>역할</td><td>스킬 2 + <code>deep-research</code> <span class="tag new">이번 브랜치에서 추가</span>, <code>notes.md</code></td><td>core</td><td class="n">+933</td></tr>
               <tr><td class="m">harness-slides</td><td class="m">1.7.1</td><td>산출물</td><td>스킬 2. 렌더링은 <code>slides-grab</code>(npm)에 맡김</td><td>core</td><td class="n">+373</td></tr>
@@ -645,7 +645,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
       <div class="sub-sec" id="daily">
         <h3>하루 흐름</h3>
         <ol class="flow">
-          <li><b>세션 시작.</b> <code>session-brief</code>가 브랜치, upstream 앞섬/뒤처짐, 커밋 안 된 파일 수, 최근 커밋 5개를 컨텍스트에 넣습니다. 매번 도구 호출로 저장소 상태를 다시 알아낼 필요가 없습니다.</li>
+          <li><b>세션 시작.</b> <code>session-brief</code>가 브랜치, upstream 앞섬/뒤처짐, 커밋 안 된 파일 수, 최근 커밋 5개를 컨텍스트에 넣습니다. 매번 도구 호출로 저장소 상태를 다시 알아낼 필요가 없습니다. 하네스 플러그인이 의존성 누락으로 로드되지 못하면 <code>- harness: &lt;plugin&gt; cannot load: claude plugin install &lt;dep&gt;</code> 한 줄로 고치는 명령을 알립니다.</li>
           <li><b>작업.</b> 요청 의도에 맞는 스킬이 description으로 발동합니다. 각 description은 자기가 하지 않을 일을 이웃 스킬 이름으로 넘깁니다(negative routing). 구현·TDD·디버깅·계획은 Superpowers가 맡습니다.</li>
           <li><b>명령 실행.</b> Bash 호출에는 차단 가드 5개가 모두 먼저 붙고, 파일 도구(Read, Write, Edit, NotebookEdit, Glob, Grep)에는 <code>protected-paths</code>가 붙습니다. 막히면 메시지에 무엇이 걸렸는지, 어떻게 푸는지, <code>docs/hooks/&lt;name&gt;.md</code>가 나옵니다.</li>
           <li><b>커밋과 PR.</b> 브랜치는 <code>{feat,fix,chore}-&lt;slug&gt;</code>(슬래시 금지), 커밋 제목은 동사로 시작하고 본문엔 이유를, PR 제목은 <code>[&lt;slug&gt;] &lt;설명&gt;</code> 70자 이하로 씁니다. <code>pr-create</code>가 이 흐름을 자동화하고 PR을 연 뒤 멈춥니다. <code>push</code>·<code>rebase</code>·<code>merge</code>는 ask 티어라 사람이 승인하며, 비대화형 실행은 push에서 멈춥니다.</li>
@@ -779,20 +779,20 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
         </div>
         <p>모델 세션을 쓰는 벤치는 <code>model=opus</code>, <code>effort=high</code>로 고정합니다(<code>BENCH_MODEL</code>, <code>BENCH_EFFORT</code>로 변경). CI는 ubuntu(bash 5), macOS(bash 3.2), 플러그인 매니페스트와 Codex 로더, PR 버전 bump의 네 작업입니다.</p>
         <details class="more">
-          <summary>검사 합계 1136의 내역</summary>
+          <summary>검사 합계 1166의 내역</summary>
           <div class="more-body">
             <div class="tbl-wrap">
               <table class="tbl narrow">
                 <thead><tr><th>대상</th><th class="n">케이스</th></tr></thead>
                 <tbody>
-                  <tr><td>훅 검증기 7개</td><td class="n">267</td></tr>
+                  <tr><td>훅 검증기 7개</td><td class="n">295</td></tr>
                   <tr><td>세션 로그 렌더러</td><td class="n">46</td></tr>
                   <tr><td>설치기 왕복 (harnessctl, install.sh, uninstall.sh)</td><td class="n">232</td></tr>
                   <tr><td>context 예산 게이트</td><td class="n">19</td></tr>
                   <tr><td>인벤토리 수치</td><td class="n">35 + 7</td></tr>
                   <tr><td>발표 수치 검사기</td><td class="n">50</td></tr>
                   <tr><td>블록 근거 검사기</td><td class="n">29</td></tr>
-                  <tr><td>문서 내부 참조</td><td class="n">103 + 23</td></tr>
+                  <tr><td>문서 내부 참조</td><td class="n">105 + 23</td></tr>
                   <tr><td>문서가 시키는 명령의 실재</td><td class="n">73 + 19</td></tr>
                   <tr><td>frontmatter</td><td class="n">18 + 7</td></tr>
                   <tr><td>버전 bump 게이트</td><td class="n">19</td></tr>
@@ -801,7 +801,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
                   <tr><td>엔지니어링 판단 로그</td><td class="n">27</td></tr>
                   <tr><td>Codex 설치기 · bootstrap</td><td class="n">96 + 33</td></tr>
                   <tr><td>컨텍스트 예산 천장</td><td class="n">1</td></tr>
-                  <tr class="sum"><td>합계</td><td class="n">1136</td></tr>
+                  <tr class="sum"><td>합계</td><td class="n">1166</td></tr>
                 </tbody>
               </table>
             </div>
