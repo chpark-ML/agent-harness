@@ -104,7 +104,7 @@ doc-commands:
 	@$(BASH) scripts/verify-doc-commands.sh
 
 # The plugin cache is keyed on the version string, so a component change that
-# ships without a bump reaches nobody — CLAUDE.md §2 states that and then leaves
+# ships without a bump reaches nobody — INTENT.md §2 states that and then leaves
 # it to discipline, which this repository cannot delegate to its own hooks
 # because it cannot install onto itself.
 #

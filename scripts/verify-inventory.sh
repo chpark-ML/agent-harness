@@ -61,7 +61,7 @@ type -P jq >/dev/null 2>&1 || { echo "verify-inventory: jq is required" >&2; exi
 #     construction: neither lives at the root nor under docs/.
 # A skip is printed, never silent.
 MARKER="a record of that moment"
-DOCS="README.md README.ko.md CLAUDE.md CONTRIBUTING.md AGENTS.md SECURITY.md"
+DOCS="README.md README.ko.md INTENT.md CLAUDE.md CONTRIBUTING.md AGENTS.md SECURITY.md"
 for _f in $(cd "$REPO" && find docs -name '*.md' | LC_ALL=C sort); do
   DOCS="$DOCS $_f"
 done

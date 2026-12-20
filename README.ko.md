@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml"><img alt="verify" src="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml/badge.svg"></a>
-  <img alt="checks" src="https://img.shields.io/badge/checks-1166-blue">
+  <img alt="checks" src="https://img.shields.io/badge/checks-1164-blue">
   <img alt="guards" src="https://img.shields.io/badge/incidents%20stopped-33%2F35-success">
   <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-6.0k%2F9k-informational">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
@@ -471,10 +471,10 @@ make verify BASH=/bin/bash      # macOS bash 3.2 바닥 — 머지 전 필수
 | 벤치마크 건강 (`verify-benches`) | **19** |
 | 엔지니어링 판단 로그 (`verify-engineering`) | **27** |
 | Codex 설치기·bootstrap | **96** + **33** |
-| 문서 내부 참조 (`verify-doc-refs`) | **105** 파일 + 자체 **23** |
-| 문서가 시키는 명령의 실재 (`verify-doc-commands`) | **73** + selftest **19** |
+| 문서 내부 참조 (`verify-doc-refs`) | **106** 파일 + 자체 **23** |
+| 문서가 시키는 명령의 실재 (`verify-doc-commands`) | **70** + selftest **19** |
 | 컨텍스트 예산 천장 (`context-budget`) | **1** |
-| **합계** | **1166** |
+| **합계** | **1164** |
 
 케이스는 세 종류를 다 담는다 — **no-op**(끼어들면 안 되는 입력) · **block** · **boundary**(막을 것과 닮았지만 통과해야 하는 것). 세 번째가 실제로 값을 한다. 검증 없이 머지된 가드는 가드가 아니라 장식이다.
 
@@ -521,7 +521,7 @@ CI는 ubuntu (bash 5) · macOS (bash 3.2) · 플러그인과 Codex 로더 · PR 
 
 ## 기여
 
-[`CLAUDE.md`](CLAUDE.md) 가 개발 규약, [`docs/agent-layer.md`](docs/agent-layer.md) 가 범위와 backlog 의 단일 출처다. 요지 넷:
+[`INTENT.md`](INTENT.md)가 공통 개발 규약, [`docs/agent-layer.md`](docs/agent-layer.md) 가 범위와 backlog 의 단일 출처다. 요지 넷:
 
 - 새 가드는 **산출물 한 묶음** — 스크립트 · 검증기 · 문서 · `hooks.json` 등록 · SOT 갱신, 이름이 넷 다 같을 것.
 - 새 스킬도 마찬가지 — **트리거 eval**(`evals/trigger/<name>.json`, 양성 6 · 음성 6)이 없으면 미완성이다. 재지 않은 negative routing 은 주장일 뿐이다.

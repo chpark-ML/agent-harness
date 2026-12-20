@@ -40,7 +40,7 @@ Ours wins the two direct conflicts on **coupling**, not on quality. `pr-create` 
 
 Worth recording honestly: the first draft of this plan excluded pyright as "language-specific, violates ADR-0001". That mixed up two rules. By the same logic the research-note discipline would have had to go, and it did not — so the test was not being applied consistently either.
 
-**5. The `ml` and `review` profiles are held.** Zero occurrences. Below the "a problem that actually happened twice" bar `CLAUDE.md` §7 sets, so they sit in the `docs/agent-layer.md` backlog.
+**5. The `ml` and `review` profiles are held.** Zero occurrences. Below the "a problem that actually happened twice" bar [INTENT.md](../../INTENT.md) §7 sets, so they sit in the `docs/agent-layer.md` backlog.
 
 ### Update (2026-08-06, measured after installing Superpowers)
 
@@ -89,4 +89,4 @@ The correction produces a rule of its own: **conflicts with an external skill ar
 - **Ship both conflicting skills and let the model route** — flexible on the surface, and precisely the failure negative routing prevents. Non-determinism where the winner is invisible cannot be debugged.
 - **Drop `pr-create` and `pr-review` and use the Superpowers ones** — less to maintain, but those two skills exist to execute our rule files, so the rules would stop being enforced.
 - **No language profiles, just documentation** ("on Python, install `pyright-lsp` yourself") — pushes a manifest's worth of convenience onto the user, and leaves `doctor` with no way to know what to check.
-- **Build the `ml` and `review` profiles now** — adding at zero occurrences because they seem nice to have, which is exactly what `CLAUDE.md` §7 forbids.
+- **Build the `ml` and `review` profiles now** — adding at zero occurrences because they seem nice to have, which is exactly what [INTENT.md](../../INTENT.md) §7 forbids.
