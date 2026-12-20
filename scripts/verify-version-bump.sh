@@ -11,7 +11,7 @@
 #          change reaches nobody.
 #
 # WHY THIS IS A SCRIPT AND NOT A WORKFLOW STEP
-# CLAUDE.md §4: "a line that runs in only *one* of the environments the verifier
+# INTENT.md §4: "a line that runs in only *one* of the environments the verifier
 # runs in is an unverified line". verify-check-total was written on a machine
 # with the Claude CLI and its no-CLI branch executed for the first time in CI,
 # where it broke. A guard that lives in YAML can only ever run in CI, so the
@@ -108,7 +108,7 @@ check_range() {  # <base> <head> -> 0 clean, 1 a plugin moved without a bump
 # in the git plumbing — which ref, which base, which file — so a selftest that
 # stubs git out would verify the part that cannot break.
 #
-# How it fails decides what it owes (CLAUDE.md §4): a false positive blocks a
+# How it fails decides what it owes (INTENT.md §4): a false positive blocks a
 # correct PR, and a blocked contributor switches the gate off. Hence four
 # no-op cases and five boundary cases against four blocking ones.
 
@@ -203,7 +203,7 @@ selftest() {
   section "block — the change reaches nobody without a bump"
 
   # 5/6/7. The three shipped component kinds. Separate cases because each is a
-  #        different cache-invalidation story in CLAUDE.md §2/§2b/§2c, and a
+  #        different cache-invalidation story in INTENT.md §2/§2b/§2c, and a
   #        regex that covers skills but not bin/ would pass a single joint case.
   for kind in skills/s/SKILL.md hooks/h.sh bin/b; do
     fixture "block-$(echo "$kind" | tr /. --)" >/dev/null

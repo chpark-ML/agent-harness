@@ -29,7 +29,7 @@ command -v python3 >/dev/null 2>&1 || {
 # to say. Observed as: 11 / 11 checks pass, then exit 1 with a traceback.
 #
 # PYTHONIOENCODING reproduces it on every platform, so this runs in CI too and
-# is not a Windows-only case. The glob half is the other arm of CLAUDE.md §4:
+# is not a Windows-only case. The glob half is the other arm of INTENT.md §4:
 # a third python-embedding verifier must not be able to reappear without this.
 if [ "${1:-}" = "--selftest" ]; then
   pass=0; fail=0

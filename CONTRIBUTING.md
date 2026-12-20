@@ -1,5 +1,7 @@
 # Contributing
 
+Start with the [shared repository instructions](INTENT.md).
+
 This repository is a Claude Code harness: guard hooks, conventions, and an installer that can be reversed. The conventions it ships apply to work on it too — read [`plugins/harness-core/declarative/CLAUDE.md`](plugins/harness-core/declarative/CLAUDE.md) before anything non-trivial.
 
 [`docs/agent-layer.md`](docs/agent-layer.md) is the single source of truth for scope, inventory and backlog. Change it there and nowhere else; a second copy is a copy that will be wrong.
