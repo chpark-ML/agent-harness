@@ -48,7 +48,7 @@ Problems no project should have to solve from scratch. Each row is owned by **on
 | A shared mount or another team's directory is touched by absolute path, by mistake | Site-dependent | `protected-paths` |
 | AI attribution lands in a commit or PR | It is the default | `ai-attribution-guard` + `includeCoAuthoredBy: false` |
 | A push or PR goes out as the wrong GitHub account, because two are authenticated and `gh auth switch` moved the active one | Site-dependent | `gh-account-guard` |
-| Irreversible commands (`rm -rf`, force push, `reset --hard`) | Rare but fatal | Permissions `deny` |
+| Irreversible commands (`rm -rf`, force push, `reset --hard`) | Rare but fatal | Left out of `allow`: the auto-mode classifier or a prompt decides ([ADR-0017](adr/0017-no-unconditional-stops.md)) |
 | PR and commit conventions drift per project | Every time | `rules/harness/workflow.md` |
 | Work piles up on the default branch and the review unit tangles | Common | `check-uncommitted` |
 | Repo state is re-discovered with tool calls at the start of every session | Every session | `session-brief` |
@@ -77,7 +77,7 @@ Nine categories. **The adoption order is the axis of progress** — guardrails �
 |---|---|---|---|
 | **0** | Conventions | `CLAUDE.md`, `.claude/rules/harness/**`; compiled `AGENTS.md` for Codex | ✅ core 1 + dev 1 + research 1 |
 | **0** | Output styles | `plugins/*/output-styles/*.md`, selected by the `outputStyle` scalar | ✅ core 1 ([`Report`](output-styles.md)) — the only layer that reaches the *system prompt* |
-| **0** | Permissions | `settings.json` (merged from a fragment) | ✅ allow 47 / ask 3 / deny 9 ([ADR-0012](adr/0012-test-runners-in-allow.md)) |
+| **0** | Permissions | `settings.json` (merged from a fragment) | ✅ allow 47 / ask 0 / deny 4 ([ADR-0012](adr/0012-test-runners-in-allow.md), [ADR-0017](adr/0017-no-unconditional-stops.md)) |
 | **1** | Hooks | `plugins/harness-core/hooks/` — registered by `hooks.json` | ✅ 7 (5 blocking, 2 informational) |
 | **1** | Skills | `plugins/*/skills/<name>/SKILL.md` | ✅ core 1 + dev 5 + research 3 + slides 2, with Superpowers 14 and `archify` 1 on top under `dev` — and `ui-ux-pro-max` 7 more when `frontend` is installed |
 | **2** | Sub-agents | `.claude/agents/*.md` | ⏳ 1 for the harness itself (`harness-reviewer`) — none for consumers |
@@ -301,7 +301,7 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 | Syntax | `make syntax` — parses every shipped script with `bash -n` |
 | Conventions and skills | Human review plus [`harness-reviewer`](../.claude/agents/harness-reviewer.md)'s structural audit |
 
-**Now**: 7 hook verifiers / 295 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 232 assertions, context-budget gate 19, inventory figures 35 + selftest 7, frontmatter 18 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 96 and bootstrap 33, document references 106 files + 23 own cases, documented commands 70 + 19, context-budget ceiling 1 — a total of 1164. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
+**Now**: 7 hook verifiers / 295 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 234 assertions, context-budget gate 19, inventory figures 35 + selftest 7, frontmatter 18 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 96 and bootstrap 33, document references 107 files + 23 own cases, documented commands 70 + 19, context-budget ceiling 1 — a total of 1167. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
 
 **The document-reference checker earned its place on its first run.** The bodies of `pr-review` and `research-notes` gave the checklist's location as `rules/harness/…` — while `pr-create` writes the same location as `.claude/rules/harness/…`. A path that does not resolve from the project root, inside a skill body where nobody was looking. The second ledger occurrence that caused this checker to exist was exactly that kind.
 
@@ -375,7 +375,7 @@ Boundary cases earn the most of the three kinds. A verifier with only block case
 | **Skill routing** | Does work reach the skill we said it would? | **59/60** | Descriptive. The 6/6 negatives confirmed across three runs each |
 | **Deck number traceability** | Does the filter have holes? | 41 flagged of 143 tokens in the frozen corpus, **0 new unclassified shapes** | Deterministic |
 | **LSP** | Does it improve tokens or accuracy? | accuracy 3/3 against 3/3, tokens −6.3% | **Inconclusive** — this design can only resolve effects above 61% |
-| **Installer** | Does uninstall restore the original? | 232 assertions | An invariant, not an A/B subject |
+| **Installer** | Does uninstall restore the original? | 234 assertions | An invariant, not an A/B subject |
 
 **The Claude benchmark session measurements above came from `model=opus` and `effort=high`** (change them with `BENCH_MODEL` and `BENCH_EFFORT`). The first version did not pass these through and inherited the caller's `settings.json`, and which configuration produced a number was recorded nowhere — no comparison with another machine's figures was possible, and a reader had no way to know. The benches now print it at the start.
 
@@ -418,7 +418,7 @@ Guards were measured, skill routing was measured, and **whether a written conven
 
 > *Correction*: the branch result was first measured at 6 runs per arm and recorded as **6/6 against 0/6**. At 12 runs it is **10/12**. The conclusion holds and *p* actually got smaller, but **six runs per arm makes 100% look like 100%.**
 
-**The two PR-stage conventions (title format, four-section description) could not be measured locally, and both reasons are findings.** First, the harness puts `git push` in the `ask` tier and a non-interactive `-p` session cannot answer a prompt (`acceptEdits`, `dontAsk` and `bypassPermissions` were all refused) — **a headless run cannot reach the PR stage at all.** Second, give the agent a non-forge remote and it notices and stops, and a fixture elaborate enough to fool it would be measuring the disguise rather than the convention.
+**The two PR-stage conventions (title format, four-section description) could not be measured locally, and both reasons are findings.** First, the harness then put `git push` in the `ask` tier (removed by [ADR-0017](adr/0017-no-unconditional-stops.md)) and a non-interactive `-p` session cannot answer a prompt (`acceptEdits`, `dontAsk` and `bypassPermissions` were all refused) — **a headless run cannot reach the PR stage at all.** Second, give the agent a non-forge remote and it notices and stops, and a fixture elaborate enough to fool it would be measuring the disguise rather than the convention.
 
 ### Skill routing (`make bench-trigger`)
 
@@ -674,7 +674,7 @@ This may have been worth more than the measurements. All ten **looked identical 
 
 - **The two PR-stage conventions.** Impossible locally for the two reasons above. A throwaway repository on a real forge would do it.
 - **The rest of `CLAUDE.md`'s principles.** The branch convention was measured, but whether "Simplicity First" actually makes code simpler is hard to write a grading criterion for. `skill-creator`'s grader subagent is the candidate for that seat — and `ponytail` (§3b) has already run this exact measurement, so the design is there to copy.
-- **The installer is not an A/B subject in principle.** "Uninstall restores the original" is an invariant, not a claim with a comparison group, and `scripts/verify-install.sh`'s 232 assertions pin it (particularly that `settings.json` is canonically identical after uninstall).
+- **The installer is not an A/B subject in principle.** "Uninstall restores the original" is an invariant, not a claim with a comparison group, and `scripts/verify-install.sh`'s 234 assertions pin it (particularly that `settings.json` is canonically identical after uninstall).
 - **The [`Report` output style](output-styles.md), on both of its claims.** It shipped measured on cost (298 tok, counted by `context-budget.sh` because `claude plugin details` does not see output styles) and unmeasured on effect. Two questions, and the instrument for both already exists — the offline reviewer built for the 2026-08-08 report-quality run, which scores real reports from a session transcript and costs nothing per turn. **Does the style change report quality?** A paired run, same corpus, style on and off. **Does it collide with `CLAUDE.md` §6?** The style governs length and the section governs content, which is why they were written not to overlap; whether brevity nonetheless eats the plain-meaning-first sentence §6 asks for is a different question from whether the two texts contradict. Until both are run, the style is a considered guess, and this row is the honest label on it.
 
 ## 5. Guide vs Guard

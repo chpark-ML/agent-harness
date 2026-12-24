@@ -103,9 +103,9 @@ EOF
 )"
 ```
 
-`git push` and `git merge` sit in `settings.json`'s `ask` tier, so an approval prompt appears. That is normal in an interactive session.
+The harness puts `git push` in no permission tier. Auto mode's classifier decides it, and default mode prompts. A project can still list it under `ask` or `deny`.
 
-**In Claude Code's non-interactive session (`claude -p`), a push in its `ask` tier is refused.** There is nobody to answer, and `--permission-mode` does not get around it — `acceptEdits`, `dontAsk` and `bypassPermissions` were all measured as refused. Other hosts use their own permission policy. When an approval cannot be obtained, the response is fixed.
+**In Claude Code's non-interactive session (`claude -p`), a push in the `ask` tier is refused.** There is nobody to answer, and `--permission-mode` does not get around it — `acceptEdits`, `dontAsk` and `bypassPermissions` were all measured as refused. Other hosts use their own permission policy. When an approval cannot be obtained, the response is fixed.
 
 - **Do not fire the same command again.** The second attempt is refused too.
 - **Do not substitute a commit to `main`.** That is the path by which a convention violation arrives quietly.
@@ -144,6 +144,6 @@ Report the PR URL and title. **Do not merge.** The user merges, then asks for th
 ## What this skill does not do
 
 - `gh pr merge` — out of scope.
-- Force push — `deny` tier.
+- Force push — `workflow.md` R1 forbids it.
 - Include a file in a commit that the user has not seen.
 - Fill in the verification section without running the verification.

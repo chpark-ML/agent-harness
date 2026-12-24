@@ -239,7 +239,13 @@ check_rc "the fragment's outputStyle matches the style's own name" \
 check_rc "outputStyle selects the harness report style" \
   "$([ "$(jq -r '.outputStyle' "$S")" = "$EXPECT_STYLE" ] && echo 0 || echo 1)" \
   "installed=$(jq -r '.outputStyle' "$S")  expected=$EXPECT_STYLE"
-check_rc "ask tier created" "$([ "$(jq '.permissions.ask | length' "$S")" -gt 0 ] && echo 0 || echo 1)"
+# An `ask` rule waits for a person with no time limit, even in auto mode, and a
+# Bash `deny` cannot be overridden by the consumer's `allow` (ADR-0017).
+check_rc "installs no rule that stops a Bash command unconditionally" \
+  "$(jq -e '((.permissions.ask // []) + .permissions.deny) | any(startswith("Bash(")) | not' "$S" >/dev/null && echo 0 || echo 1)" \
+  "$(jq -c '[.permissions.ask, .permissions.deny]' "$S")"
+check_rc "...and still denies reading secrets" \
+  "$(jq -e '.permissions.deny | (index("Read(./.env*)") and index("Read(./secrets/**)") and index("Read(./**/.credentials*)"))' "$S" >/dev/null && echo 0 || echo 1)"
 check_rc ".gitignore keeps its existing entries" \
   "$(grep -qxF 'node_modules/' "$C/.gitignore" && echo 0 || echo 1)"
 check_rc ".gitignore gained settings.local.json" \
@@ -317,6 +323,25 @@ check_rc "re-install writes no new backup" "$([ "$B1" = "$(nbak "$C")" ] && echo
 check_rc "the first install did take a snapshot" "$([ "$B1" -ge 1 ] && echo 0 || echo 1)"
 check_rc "re-install keeps the module set" \
   "$([ "$(jq -r '.modules | sort | join(",")' "$M")" = "dev,research" ] && echo 0 || echo 1)"
+
+# An older release installed push/rebase/merge as `ask` and force-push as `deny`.
+# A consumer who moved them to `allow` lost that choice on the next init: the
+# removed rules came back, and both tiers beat `allow`.
+CP="$WORK/cperm"
+new_consumer "$CP" bare
+run_install "$CP" >/dev/null 2>&1
+jq '.settings.permissions_added.ask = ["Bash(git push:*)"]
+    | .settings.permissions_added.deny += ["Bash(git push --force:*)"]' \
+  "$CP/.claude/harness-manifest.json" > "$WORK/cperm.json" \
+  && mv "$WORK/cperm.json" "$CP/.claude/harness-manifest.json"
+jq '.permissions.allow += ["Bash(git push:*)"] | .permissions.ask = ["Bash(rm:*)"]' \
+  "$CP/.claude/settings.json" > "$WORK/cperm.json" \
+  && mv "$WORK/cperm.json" "$CP/.claude/settings.json"
+run_install "$CP" >/dev/null 2>&1
+check_rc "re-install does not bring back a rule the consumer moved to allow" \
+  "$(jq -e '(.permissions.allow | index("Bash(git push:*)")) and .permissions.ask == ["Bash(rm:*)"]
+            and (.permissions.deny | any(startswith("Bash(")) | not)' "$CP/.claude/settings.json" >/dev/null && echo 0 || echo 1)" \
+  "$(jq -c '[.permissions.ask, .permissions.deny]' "$CP/.claude/settings.json")"
 
 # --- 4. two tiers behave differently -----------------------------------------
 section "managed vs template"
