@@ -23,6 +23,8 @@ The reasoning: `make` was already in `allow`, and a Makefile runs anything. The 
 
 **Bare `python3`, `sh`, `bash` and `node` are not in `allow`** — those open a shell rather than run a test. Neither is `npm run <script>`, whose script name is arbitrary.
 
+**`git push`, `git merge`, `git rebase`, force push, `reset --hard`, `clean -fd` and `rm -rf` are in no tier.** Auto mode's classifier decides them, and default mode prompts. The harness does not block them unconditionally ([ADR-0017](docs/adr/0017-no-unconditional-stops.md)); add them to your own `deny` if you want that.
+
 **To narrow it**, put the entry in your own `settings.json` under `deny`. Deny beats allow.
 
 ## What the guards do and do not catch

@@ -16,7 +16,8 @@
 # The two PR-stage rules (title `[<slug>] <desc>`, body with Motivation /
 # Changes / Verification / Notes) are NOT here, because they cannot be measured
 # locally, and both reasons are findings rather than excuses:
-#   - The harness puts `git push` in the `ask` tier. A non-interactive `-p`
+#   - When measured, `git push` was in the `ask` tier (since ADR-0017 it is
+#     in none; not re-measured). A non-interactive `-p`
 #     session cannot answer the prompt, and acceptEdits, dontAsk and
 #     bypassPermissions all leave it refused. Headless runs never reach the PR
 #     stage at all. Logged in .claude/harness-gaps.md.

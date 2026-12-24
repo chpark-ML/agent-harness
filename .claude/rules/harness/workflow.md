@@ -32,8 +32,8 @@ Maintained by [agent-harness](https://github.com/chpark-ML/agent-harness). Reins
 **Invariants:**
 
 - **Never push directly to the default branch.** Always via a feature branch. The `check-uncommitted` Stop hook reports when work piles up there.
-- **A non-interactive run stops at push.** The `ask` tier needs a human, so `claude -p` and CI always have push refused. That is by design — automation that must reach the PR stage requires that project to decide to move `Bash(git push:*)` into `allow`.
-- **No force push.** `git push --force` and `-f` are in the `deny` tier.
+- **Non-interactive runs stop when push requires approval.** Do not retry or bypass the permission policy. Unattended publishing requires the project's explicit authorization.
+- **No force push.** No permission tier blocks it, so this rule is what forbids it.
 - **The branch name is the slug**, `{feat,fix,chore}-<short>`. No `/` — it is commonly reused verbatim as a worktree and directory name.
 - **PR title** `[<slug>] <description>`, 70 characters or fewer. The slug already carries the type, so do not repeat `feat:` in the description.
 - **PR body** runs motivation → changes → verification → notes.

@@ -51,17 +51,7 @@
       "Bash(gh repo view:*)",
       "Bash(gh auth status:*)"
     ],
-    "ask": [
-      "Bash(git push:*)",
-      "Bash(git rebase:*)",
-      "Bash(git merge:*)"
-    ],
     "deny": [
-      "Bash(rm -rf:*)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
-      "Bash(git reset --hard:*)",
-      "Bash(git clean -fd:*)",
       "Read(./.env*)",
       "Read(./secrets/**)",
       "Read(./**/.credentials*)"
