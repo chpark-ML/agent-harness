@@ -5,7 +5,7 @@ description: "Create or maintain a research project's five notes (STATUS, experi
 
 # research-notes
 
-**Creates** the five documents defined in the installed research rules, and afterwards **routes each result to the file it belongs in**. Read `.claude/rules/harness/research/notes.md` in Claude Code; in Codex, use the research rules included in `AGENTS.md` and its installed-rules location. If the rules are absent, report the missing research profile before creating a note set.
+**Creates** the five documents defined in the installed research rules, and afterwards **routes each result to the file it belongs in**. The rules are in the harness block of `AGENTS.md`, which also names their installed location, or in `.claude/rules/harness/research/notes.md`. If the rules are absent, report the missing research profile before creating a note set.
 
 Two paths — § A (bootstrap) for a new set, § B (maintenance) for one that exists.
 

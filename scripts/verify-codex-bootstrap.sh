@@ -83,10 +83,15 @@ cp -R "$REPO/plugins/harness-dev" "$WORK/shared-source/plugins/"
 printf '\nSelected Claude source control\n' >> "$WORK/shared-source/plugins/harness-dev/skills/engineering/SKILL.md"
 mkdir -p "$WORK/claude/plugins/cache/agent-harness/harness-core/9.9.9/bin"
 : > "$WORK/claude/plugins/cache/agent-harness/harness-core/9.9.9/.in_use"
-printf '#!/bin/sh\nexit 0\n' > "$WORK/claude/plugins/cache/agent-harness/harness-core/9.9.9/bin/harnessctl"
+cat > "$WORK/claude/plugins/cache/agent-harness/harness-core/9.9.9/bin/harnessctl" <<'S'
+#!/bin/sh
+[ "$1" != init ] || ! grep -q 'agent-harness:codex:start' AGENTS.md || : > ../init-saw-block
+exit 0
+S
 invoke install.sh --agent both --scope project --profile dev
 check_rc 'both route reaches the actual Codex installer after the Claude boundary' "$RC" "$(tail -3 "$WORK/out")"
 check_rc 'both route calls the Claude plugin installer' "$(grep -qx 'plugin install harness-dev@agent-harness --scope project' "$WORK/claude-calls"; echo $?)" "$(cat "$WORK/claude-calls" 2>/dev/null)"
+check_rc 'both route fills AGENTS.md before harnessctl decides where the rules go' "$([ -e "$WORK/init-saw-block" ]; echo $?)"
 check_rc 'both route also installs Codex skill files' "$([ -f "$PROJ/.agents/skills/engineering/SKILL.md" ]; echo $?)"
 check_rc 'custom combined profiles also refresh shared core' "$(grep -qx 'plugin install harness-core@agent-harness --scope project' "$WORK/claude-calls"; echo $?)"
 cmp -s "$PROJ/.agents/skills/engineering/SKILL.md" "$WORK/shared-source/plugins/harness-dev/skills/engineering/SKILL.md"

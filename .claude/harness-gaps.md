@@ -2694,8 +2694,9 @@ PR 본문 `## Notes` 로 올라가고, 고치는 것은 그다음이다.
   파일을 처음 읽을 때 같은 규칙 세 개가 두 벌 로드된다. `InstructionsLoaded` 훅의 기록에
   `path_glob_match` 가 여섯 줄 나왔다. 세션마다 규칙 비용(약 2,100 tok)을 한 번 더 낸다.
   `doctor` 는 이를 알리지 않는다.
-- **후보**: `doctor` 가 상위 디렉터리의 `.claude/rules/harness/` 를 찾으면 한 줄로 알린다.
-- **회차**: 1
+- **고친 방법**: `doctor` 가 상위 디렉터리의 `.claude/rules/harness/` 를 찾으면 한 줄로 알린다
+  (`harness-core` 1.31.0).
+- **회차**: 1 (해결됨)
 
 ## 2026-12-25 — "`~/.claude/rules` 는 읽히지 않는다" 는 전제가 공식 문서와 어긋난다 (1회차, 기록만)
 
@@ -2704,4 +2705,24 @@ PR 본문 `## Notes` 로 올라가고, 고치는 것은 그다음이다.
 - **무슨 일**: 지금 문서(<https://code.claude.com/docs/en/memory> "User-level rules")는
   `~/.claude/rules/` 의 규칙이 모든 프로젝트에 적용된다고 적는다. 직접 확인하지는 않았다.
   맞다면 user 스코프에 규칙을 안 넣는 것은 제약이 아니라 선택이 된다.
+- **회차**: 1
+
+## 2026-12-25 — Codex 블록에서 공통 원칙이 통째로 빠진 채 배포됐다 (1회차, 해결됨)
+
+- **어디**: `plugins/harness-core/bin/harness-codex` 의 원칙 추출 `awk`.
+- **무슨 일**: 추출이 템플릿 `CLAUDE.md` 의 `**Language:**` 줄을 시작 표시로 썼다. #115 가 그 줄을
+  없애고 주석을 맨 위로 옮기자 추출 결과가 0 바이트가 됐다(직전 커밋 `84ae6dd` 에서는 2,359 바이트,
+  6 개 절). 설치는 성공으로 끝났고, 검증기에 원칙을 확인하는 케이스가 없어 CI 도 통과했다.
+  `harness-core` 1.30.0 으로 설치한 Codex 가 해당한다.
+- **고친 방법**: 제목과 주석을 뺀 본문 전체를 쓰고, 절이 하나도 없으면 설치를 거부한다.
+  첫 절과 마지막 절이 블록에 있는지, 빈 템플릿을 거부하는지를 `verify-harness-codex.sh` 가 확인한다.
+- **회차**: 1
+
+## 2026-12-25 — `AGENTS.md` 만 있는 저장소에 `init` 하면 Claude 가 그 파일을 못 읽게 된다 (1회차, 기록만)
+
+- **어디**: `plugins/harness-core/bin/harnessctl` 의 `CLAUDE.md` 템플릿 설치.
+- **무슨 일**: Claude Code 는 `CLAUDE.md` 가 없을 때만 `AGENTS.md` 를 직접 읽는다. 하네스 블록이 없는
+  `AGENTS.md` 만 둔 저장소에 `init` 하면 `CLAUDE.md` 템플릿이 생기고, 그때부터 Claude 는 저장소
+  지침을 읽지 않는다. 블록이 있는 경우는 ADR-0018 에서 import 한 줄을 넣도록 고쳤다.
+- **후보**: 블록이 없어도 `AGENTS.md` 가 있으면 템플릿 첫 줄에 `@AGENTS.md` 를 넣는다.
 - **회차**: 1
