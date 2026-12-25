@@ -29,3 +29,5 @@ The eight commands are **not** added to `allow`. An unlisted command goes to the
 
 - **Move the commands to `allow`.** An allowed command skips the auto-mode classifier, so a force push would run unchecked for every consumer. That stays a per-machine choice.
 - **An `--unattended` flag on init.** A second permission set to maintain and test, for a default nobody asked to keep.
+
+> **Added 2026-12-25.** This decision leans on auto mode's classifier, and that has an expiry date for older installs. From **2027-02-16**, a session on Claude Code earlier than 2.1.345, or one without server-side classifier review, can prompt or deny where the classifier used to decide ([Anthropic's notice](https://code.claude.com/docs/en/auto-mode-classifier-billing)). An unattended run would stop again. Two things to check: the version, which `harnessctl doctor` reports from `harness-core` 1.30.0, and `Auto mode server: Enabled` in `/status`.
