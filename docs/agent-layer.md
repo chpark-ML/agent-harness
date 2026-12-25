@@ -156,6 +156,7 @@ The detail behind §3's last three rows (external plugins, external instruments,
 | [`harness-score`](https://github.com/paladini/harness-score/tree/4ea6ed22f53a), [`better-harness`](https://github.com/QoderAI/better-harness/tree/c6240a808923), [`safe-anything`](https://github.com/erkamyaman/safe-anything/tree/f4ef92d392af), [`Stroq`](https://github.com/AGGIB/Stroq/tree/a132e805f394) | Harness diagnostics and agent security scanning | **Held — 2026-12-25** | The security-scan row in §7 names this seat, and it still has zero occurrences | README and tree only | Not measured |
 | [`claude-code-guardrails`](https://github.com/alizici/claude-code-guardrails/tree/a8c774e74bff) | Guard hooks plus a test gate at the end of a turn | **Held — 2026-12-25** | The guards overlap ours. The end-of-turn test gate is a second reference for the Stop-hook row in §7 | README and tree only | Not measured |
 | [`AntiStallClaude`](https://github.com/scottconverse/AntiStallClaude/tree/dd1abaec5e70) | A Stop hook against announce-then-halt | **Not adopted — 2026-12-25** | Archived 2026-10-17. Its author moved the hook to [`claude-hook-kit`](https://github.com/scottconverse/claude-hook-kit) as `sprint-gate`, which has not been read: a third design to compare for the Stop-hook row in §7 | README only | n/a |
+| [`academic-research-skills`](https://github.com/Imbad0202/academic-research-skills/tree/76e8db18706b) (CC BY-NC 4.0) | A pipeline from research question to reviewed paper: five skills, 43 prompt roles of which 4 are real agents, and checks that a citation exists and supports its sentence | **Do not install, one check written from scratch — 2026-12-25** | The licence rules out copying into an MIT tree and any commercial use. It also covers drafting, review and research together, where we already hold `deep-research`, `research-notes` and `manuscript-audit`. What it named and we lacked is the check of a cited source against the sentence that cites it; that is now Step 3 of `manuscript-audit`, with none of its text | Theirs, not reproduced: its own capability matrix lists 16 capabilities, 10 of them `NOT_RUN`, the citation-existence gate among those; its README reports that a March 2026 run of an early version still had problems in 21 of 68 references after three rounds of checks, and says that is not current performance | ~1,900 tok estimated from the tree (description and session-start bytes / 4), not installed. That alone would pass the 9,000 ceiling |
 
 **The ECC re-review on 2026-10-03 retained four design lessons, without admitting the whole plugin.** Sources below are pinned to the reviewed v2.2.3 commit. These are references for existing work and candidates, not new shipping requirements or evidence that a problem has occurred twice.
 
@@ -330,11 +331,11 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 | `harness-core` | ~217 | always |
 | `harness-dev` + `superpowers` + `archify` | ~953 + ~2,212 + ~261 | `dev`; `superpowers` is ~936 of listing and ~1,276 its SessionStart hook injects |
 | `harness-research` | ~540 | `research` |
-| `harness-slides` | ~421 | `slides` |
+| `harness-slides` | ~437 | `slides` |
 | `harness-frontend` + `ui-ux-pro-max` | ~0 + ~1,076 | `frontend` |
 | **default** (project, `core,dev`) | **~6,087 tok / session** | other profiles are explicit selections |
-| **worst case** (project, every profile) | **~8,719 tok / session** | ceiling 9,000, enforced in CI |
-| Default / every profile at user scope | ~4,558 / ~6,595 | no rules there |
+| **worst case** (project, every profile) | **~8,743 tok / session** | ceiling 9,000, enforced in CI |
+| Default / every profile at user scope | ~4,558 / ~6,619 | no rules there |
 
 Rules carry `paths: ["**/*"]`, so they load at the first file the session reads rather than at start (`InstructionsLoaded` hook, `load_reason: path_glob_match`). A session that reads no file does not pay for them.
 
@@ -486,6 +487,8 @@ Only `results-deck` started at 4/6, and both misses were *development-side repor
 > **The first run of this same set returned 1/6, and it was the instrument, not the description.** Almost every trial came back `no tool call`, negatives included, and a room where nothing fires passes every negative trivially — a skill that does not exist would also have scored 6/6 there. The cause was that the prompts named `paper/main.tex` and `docs/ARTIFACTS.md` in a working directory that had neither, so the model answered *there is no such file* without calling anything. **The measurement was of the fixture's emptiness, not of the description.** Re-run against a repository that actually contains a manuscript and an artifact map, the same twelve queries and the same description scored 12/12.
 >
 > This is the fourth instance of the rule [ADR-0011](adr/0011-ecosystem-survey.md) named — *when a negative result arrives, first check whether the conditions for the mechanism to fire were even met* — and the first where the missing condition was the **content of the working directory** rather than a timeout, a stand-in or the first-tool-call window. A trigger fixture has to satisfy its own prompts' premises, and nothing checks that.
+>
+> *Changed 2026-12-25*: the skill gained a citation pass and its description now names citations, in English and Korean. **Routing has not been re-measured**: the 12/12 above describes the earlier description, and none of its twelve prompts asks about a citation.
 
 > *Added 2026-08-29*: `ecosystem-review` measured at 3 runs — **12/12, pass@1 0.94, pass^3 0.83, spread 0.17**. Its own room and its own date, not an edit to the numbers above. **The negatives are again the stronger half, and here they are the whole point**: this skill's subject is a *repository*, which is what every neighbouring review skill also takes, so the boundary had to be *whose* repository. All six reached the seat the description names, unanimously — `harness-dev:pr-review`, `superpowers:requesting-code-review`, `harness-dev:cross-model-review` and `superpowers:receiving-code-review` at 3/3 each, the working-tree diff to `code-review`, and a plain "how do I use this library" question to `Bash`, which no skill claims.
 >

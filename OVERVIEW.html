@@ -235,7 +235,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
         <div class="stat"><span class="num">1203</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
         <div class="stat"><span class="num">33/35</span><span class="lab">사고 차단</span><span class="sub">대가는 정상 작업 오탐 2/30</span></div>
         <div class="stat"><span class="num">59/60</span><span class="lab">스킬 라우팅</span><span class="sub">최초 스킬 5개 × 프롬프트 12개</span></div>
-        <div class="stat"><span class="num">~8,719</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. 2026-12-25에 계산법 교체</span></div>
+        <div class="stat"><span class="num">~8,743</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. 2026-12-25에 계산법 교체</span></div>
       </div>
       <p class="src">출처: README.md (배지, Verification) · docs/agent-layer.md §4, §4b</p>
 
@@ -300,7 +300,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
           <div class="svg-wrap">
             <svg viewBox="0 0 1080 456" role="img" aria-labelledby="pm-t pm-d">
               <title id="pm-t">agent-harness 플러그인과 의존성</title>
-              <desc id="pm-d">가운데 줄에 프로파일 플러그인 다섯 묶음이 있습니다. harness-dev 1.7.1, harness-research 1.2.1, harness-slides 1.8.0, harness-frontend 1.0.0, 언어 프로파일 일곱 개 1.0.0. 모두 아래의 harness-core 1.31.0에 의존합니다. 위 줄은 외부 의존입니다. harness-dev는 superpowers와 archify v3.0.1에, harness-frontend는 ui-ux-pro-max에, 언어 프로파일은 공식 LSP 플러그인에 의존합니다. harness-slides와 slides-grab 사이의 점선은 플러그인 의존성이 아니라 doctor가 PATH만 확인하는 npm 도구라는 뜻입니다.</desc>
+              <desc id="pm-d">가운데 줄에 프로파일 플러그인 다섯 묶음이 있습니다. harness-dev 1.7.1, harness-research 1.2.1, harness-slides 1.9.0, harness-frontend 1.0.0, 언어 프로파일 일곱 개 1.0.0. 모두 아래의 harness-core 1.31.0에 의존합니다. 위 줄은 외부 의존입니다. harness-dev는 superpowers와 archify v3.0.1에, harness-frontend는 ui-ux-pro-max에, 언어 프로파일은 공식 LSP 플러그인에 의존합니다. harness-slides와 slides-grab 사이의 점선은 플러그인 의존성이 아니라 doctor가 PATH만 확인하는 npm 도구라는 뜻입니다.</desc>
               <defs>
                 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
               </defs>
@@ -338,7 +338,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
 
               <rect class="node" x="440" y="160" width="200" height="86" rx="10"/>
               <text class="t" x="456" y="186">harness-slides</text>
-              <text class="s" x="456" y="207">1.8.0 · 산출물</text>
+              <text class="s" x="456" y="207">1.9.0 · 산출물</text>
               <text class="s" x="456" y="228">스킬 2 · 렌더링 안 함</text>
 
               <rect class="node" x="650" y="160" width="200" height="86" rx="10"/>
@@ -383,7 +383,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
               <tr><td class="m">harness-core</td><td class="m">1.31.0</td><td>항상</td><td>훅 7, <code>pr-create</code>, <code>/verify</code>, 실행파일 5, <code>Report</code> 스타일, <code>CLAUDE.md</code>, <code>workflow.md</code>, 권한</td><td>—</td><td class="n">~1,700</td></tr>
               <tr><td class="m">harness-dev</td><td class="m">1.7.1</td><td>역할</td><td>스킬 5, <code>review.md</code></td><td>core, <code>superpowers</code>, <code>archify</code></td><td class="n">+2,240</td></tr>
               <tr class="new-row"><td class="m">harness-research</td><td class="m">1.2.1</td><td>역할</td><td>스킬 2 + <code>deep-research</code> <span class="tag new">#107에서 추가</span>, <code>notes.md</code></td><td>core</td><td class="n">+933</td></tr>
-              <tr><td class="m">harness-slides</td><td class="m">1.8.0</td><td>산출물</td><td>스킬 2. 렌더링은 <code>slides-grab</code>(npm)에 맡김</td><td>core</td><td class="n">+373</td></tr>
+              <tr><td class="m">harness-slides</td><td class="m">1.9.0</td><td>산출물</td><td>스킬 2. 렌더링은 <code>slides-grab</code>(npm)에 맡김</td><td>core</td><td class="n">+373</td></tr>
               <tr><td class="m">harness-frontend</td><td class="m">1.0.0</td><td>도메인</td><td>manifest 한 장, 자체 파일 없음</td><td>core, <code>ui-ux-pro-max</code></td><td class="n">+711</td></tr>
               <tr><td class="m">harness-python 외 6</td><td class="m">1.0.0</td><td>언어</td><td>manifest 한 장. LSP는 해당 파일이 있을 때만 붙음</td><td>core + 공식 LSP 하나</td><td class="n">0</td></tr>
             </tbody>
@@ -672,7 +672,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
               <tr><td class="m">repro-checklist</td><td>research</td><td>인용될 실행 전에 seed·환경·config를 점검하고 다시 돌릴 수 있게 기록. '재현성 점검', '시드 고정', '재현이 안 돼'</td><td>노트 구조 → <code>research-notes</code></td><td class="n">12/12</td></tr>
               <tr class="new-row"><td class="m">deep-research<br><span class="tag new">#107에서 추가</span></td><td>research</td><td>넓은 리서치 질문을 3–5개 병렬 서브에이전트 트랙으로 나누고 검색 예산 안에서 조사함. 1차 출처로 검증한 뒤 인용과 Unresolved 절이 있는 보고서를 씀. '깊게 조사해줘', '선행연구 조사해줘', '여러 출처 교차해서 조사해줘', '비교 조사해줘'. 단순 사실 확인이나 출처 하나 요약에는 쓰지 않음. Google Gemini 팀의 <code>google-gemini/demolab</code> <code>skills/deep-research</code>(Apache-2.0, 커밋 <code>1998115</code>)를 가져와, 실행 측정에서 깨졌거나 Claude Code에 없는 부분만 고침</td><td>기록 → <code>research-notes</code>, 재현 → <code>repro-checklist</code>, 발표 → <code>results-deck</code>, 외부 도구 도입 판정 → <code>ecosystem-review</code></td><td class="n">양성 18/18<br><span class="muted">이웃 30회 중 0회 가로챔</span></td></tr>
               <tr><td class="m">results-deck</td><td>slides</td><td>저장소 산출물로 덱 개요를 만듦. 모든 숫자가 실행으로 추적되며 렌더링은 <code>slides-grab</code>에 넘김. '결과 발표자료 만들어줘', '릴리스 정리해서 보고 자료로'</td><td>렌더링·디자인·PDF → <code>slides-grab</code> 스킬</td><td class="n">11/12</td></tr>
-              <tr><td class="m">manuscript-audit</td><td>slides</td><td>투고 전 원고의 숫자를 <code>ARTIFACTS.md</code>와 실행에 두 번 대조하고, 원고는 고치지 않고 순위 목록으로 보고. '논문 수치 검증해줘', '이 표 어디서 나온 거야'</td><td>발표 → <code>results-deck</code>, 기록 → <code>research-notes</code></td><td class="n">12/12</td></tr>
+              <tr><td class="m">manuscript-audit</td><td>slides</td><td>투고 전 원고의 숫자를 <code>ARTIFACTS.md</code>와 실행에 두 번 대조하고, 인용은 원문을 열어 문장과 대조합니다. 원고는 고치지 않고 순위 목록으로 보고. '논문 수치 검증해줘', '이 표 어디서 나온 거야'</td><td>발표 → <code>results-deck</code>, 기록 → <code>research-notes</code></td><td class="n">12/12</td></tr>
             </tbody>
           </table>
         </div>
@@ -845,12 +845,12 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
         <h3>상시 컨텍스트 예산</h3>
         <p>LSP는 상시 토큰을 쓰지 않습니다. 훅은 세션 시작 때 본문을 넣는 것만 비용이 있고, Superpowers가 여기에 해당합니다. <code>make verify</code>는 천장 9,000을 넘으면 실패하고, CI가 완전한 설치에서 이를 따로 강제합니다.</p>
         <div class="card">
-          <div class="meter" role="img" aria-label="천장 9,000 tok 중 기본 core,dev project 스코프 약 6,087, 전 프로파일 약 8,719">
-            <div class="track"><span class="seg def" style="width:67.63%"></span><span class="seg worst" style="width:29.24%"></span></div>
+          <div class="meter" role="img" aria-label="천장 9,000 tok 중 기본 core,dev project 스코프 약 6,087, 전 프로파일 약 8,743">
+            <div class="track"><span class="seg def" style="width:67.63%"></span><span class="seg worst" style="width:29.51%"></span></div>
             <div class="legend">
               <span><i class="sw def"></i>기본 <code>core,dev</code> ~6,087</span>
-              <span><i class="sw worst"></i>전 프로파일까지 ~8,719</span>
-              <span><i class="sw room"></i>천장 9,000 (여유 ~281)</span>
+              <span><i class="sw worst"></i>전 프로파일까지 ~8,743</span>
+              <span><i class="sw room"></i>천장 9,000 (여유 ~257)</span>
             </div>
           </div>
           <p class="src">project 스코프, 2026-12-25, 소스 바이트에서 추정(나누는 값은 실제 요청의 토큰 수로 맞춤). 출처: docs/agent-layer.md §4 · Makefile CONTEXT_CEILING</p>
@@ -867,11 +867,11 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
               <tr><td><code>harness-core</code></td><td class="n">~217</td><td>항상</td></tr>
               <tr><td><code>harness-dev</code> + <code>superpowers</code> + <code>archify</code></td><td class="n">~953 + ~2,212 + ~261</td><td><code>dev</code></td></tr>
               <tr class="new-row"><td><code>harness-research</code></td><td class="n">~540</td><td><code>research</code></td></tr>
-              <tr><td><code>harness-slides</code></td><td class="n">~421</td><td><code>slides</code></td></tr>
+              <tr><td><code>harness-slides</code></td><td class="n">~437</td><td><code>slides</code></td></tr>
               <tr><td><code>harness-frontend</code> + <code>ui-ux-pro-max</code></td><td class="n">~0 + ~1,076</td><td><code>frontend</code></td></tr>
               <tr class="sum"><td>기본 (project, <code>core,dev</code>)</td><td class="n">~6,087</td><td>세션당</td></tr>
-              <tr class="sum"><td>최악 (project, 전 프로파일)</td><td class="n">~8,719</td><td>천장 9,000</td></tr>
-              <tr><td>user 스코프 기본 / 전 프로파일</td><td class="n">~4,558 / ~6,595</td><td>rules 없음</td></tr>
+              <tr class="sum"><td>최악 (project, 전 프로파일)</td><td class="n">~8,743</td><td>천장 9,000</td></tr>
+              <tr><td>user 스코프 기본 / 전 프로파일</td><td class="n">~4,558 / ~6,619</td><td>rules 없음</td></tr>
             </tbody>
           </table>
         </div>
