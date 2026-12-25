@@ -8,7 +8,7 @@ Registered on `PreToolUse`, matcher `Bash` ([`hooks.json`](../../plugins/harness
 
 1. If `tool_name` is not `Bash`, or the command contains no `git add`, exit 0.
 2. Split the command at statement separators (`;`, `&`, `|`, newline) with `awk`, then extract **every `git add` in every segment** and tokenise with `read -r -a`. Tokens fall into three groups — `-A`/`--all`/`.` enumerate everything, `-u`/`--update` enumerate modified files, and any remaining non-flag token is an explicit path (one layer of surrounding quotes stripped).
-3. Collect candidate files. Full enumeration uses `git ls-files --others --modified --exclude-standard`, modified enumeration uses `git ls-files --modified`, and an explicit path that is a directory expands via `find <dir> -type f -not -path '*/.git/*'`. The base directory is `CLAUDE_PROJECT_DIR`, or `pwd` when unset.
+3. Collect candidate files. Full enumeration uses `git ls-files --others --modified --exclude-standard`, modified enumeration uses `git ls-files --modified`, and an explicit path that is a directory expands to the untracked and modified files under it (`git ls-files -z --others --modified --exclude-standard`, without the exclusion when the command has `-f`). The base directory is `CLAUDE_PROJECT_DIR`, or `pwd` when unset.
 4. Deduplicate, `stat` each candidate, and if any exceeds the threshold print the list to stderr and exit 2. Otherwise exit 0.
 
 Removing a large blob after it has been staged requires a history rewrite. That is why this blocks at staging time.
@@ -47,13 +47,15 @@ A parser that fully understands the shell would be larger than the hook. Everyth
 - **`-A` ignores any pathspec beside it.** `git add -A small.txt` stages only `small.txt`, but the hook enumerates the whole worktree and blocks on an unrelated large file, because seeing `-A` turns on `enumerate_all` and explicit paths are then not consulted.
 - **`git -C <dir> add` is not detected.** Its sibling [ai-attribution-guard](ai-attribution-guard.md) does handle `git -C ... commit`, and the difference is principled rather than an omission: that hook inspects **command text**, which means the same thing wherever it runs, while this one **resolves** every argument against a directory on disk. Honouring `-C` here would mean moving the size lookups to the same base, and honouring it halfway would measure the size of the wrong files.
 - **A quoted path containing spaces is split at the spaces** — `read -r -a` cuts on IFS.
-- **An already-tracked file of the same size is blocked too** — only size is considered, not whether the file is new.
+- **An already-tracked file named explicitly is blocked too** — for a path that is a file, only size is considered, not whether it changed.
 - **`git add --dry-run <big>` is blocked.** `--dry-run` is in the ignored-flags list, so only the path survives, and a command that stages nothing still exits 2.
 - **Explicit paths do not consult `.gitignore`.** `git add big.bin` is blocked even when `big.bin` is gitignored, so fix (2) from the block message does not release the hook in that form.
 
 ## Verification
 
-[`plugins/harness-core/scripts/verify-large-file-veto.sh`](../../plugins/harness-core/scripts/verify-large-file-veto.sh) — 40 cases (6 no-op, 2 under threshold, 6 blocked, **5 ordering regressions**, 2 threshold in both directions, 4 block message). Fixtures use a real `git init` repository and an 11 MiB file built with `dd`, because this code path actually calls `git ls-files`.
+[`plugins/harness-core/scripts/verify-large-file-veto.sh`](../../plugins/harness-core/scripts/verify-large-file-veto.sh) — 50 cases, among them **5 ordering regressions** and **8 directory cases**. Fixtures use a real `git init` repository and an 11 MiB file built with `dd`, because this code path actually calls `git ls-files`.
+
+The directory cases pin that a large file counts only when the command would stage it: committed and unchanged, or ignored, passes; new, changed, or forced with `-f` blocks. The directory used to be expanded with `find`, so one committed `.blend` file blocked every later `git add <dir>` around it.
 
 The five ordering cases pin "caught wherever it sits": large file in the **first** of two `git add` calls, in the **second**, split by `;`, both small, and the `legit add` non-match. The first four are regression tests for a version that checked only the last `git add` and let `git add big.bin && git add ok.txt` through.
 

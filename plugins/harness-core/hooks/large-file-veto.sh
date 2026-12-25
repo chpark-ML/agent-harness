@@ -104,6 +104,7 @@ EOF
 
 enumerate_all=0
 enumerate_modified=0
+exclude="--exclude-standard"
 explicit_paths=()
 
 for tok in "${tokens[@]+"${tokens[@]}"}"; do
@@ -112,7 +113,8 @@ for tok in "${tokens[@]+"${tokens[@]}"}"; do
     -A|--all) enumerate_all=1 ;;
     -u|--update) enumerate_modified=1 ;;
     .) enumerate_all=1 ;;
-    --dry-run|-n|--help|-h|--patch|-p|-i|--interactive|-e|--edit|-v|--verbose|-f|--force|--ignore-errors|--ignore-missing|--renormalize) ;;
+    -f|--force) exclude="" ;;
+    --dry-run|-n|--help|-h|--patch|-p|-i|--interactive|-e|--edit|-v|--verbose|--ignore-errors|--ignore-missing|--renormalize) ;;
     -*) ;;
     *)
       tok="${tok%\"}"; tok="${tok#\"}"
@@ -149,9 +151,11 @@ for p in "${explicit_paths[@]+"${explicit_paths[@]}"}"; do
   abs="$p"
   case "$p" in /*) ;; *) abs="$PROJECT_DIR/$p" ;; esac
   if [ -d "$abs" ] && [ ! -L "$abs" ]; then
-    while IFS= read -r f; do
-      candidates+=("$f")
-    done < <(find "$abs" -type f -not -path '*/.git/*' 2>/dev/null || true)
+    # What the command would stage, not what the directory holds: a large file
+    # already committed there is not being added. -f stages ignored files too.
+    while IFS= read -r -d '' f; do
+      candidates+=("${abs%/}/$f")
+    done < <(git -C "$abs" ls-files -z --others --modified $exclude 2>/dev/null || true)
   elif [ -f "$abs" ] && [ ! -L "$abs" ]; then
     candidates+=("$p")
   fi
