@@ -307,7 +307,7 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 
 **And it produced three false positives first.** The frozen corpus (`evals/prose-corpus.md`) is a copy of past documents, so its links are relative to the original location, and the relative links in the `declarative/` payload are correct relative to their *post-install* location. All three were removed by fixing the checker — going the other way would have made correct things wrong. The last one especially: the ledger was *quoting a broken link as evidence*, and because inline code was not stripped, the quotation was counted as a real link. **The discipline of adding the opposite-direction case when widening a guard applies here too.**
 
-**Context cost is counted by `make context-budget`.** It reads bytes from the sources: our plugins from this tree, third-party dependencies from the plugin cache. The figures below are from 2026-12-25 with `--require-plugins`. CI enforces the ceiling on a complete install.
+**Context cost is counted by `make context-budget`.** It reads bytes from the sources: our plugins from this tree, third-party dependencies from the plugin cache. The figures below are from the CI install of 2026-12-25 with `--require-plugins`; a developer machine moves by a few tokens with the cached version of a third-party plugin.
 
 | What | Always loaded | When |
 |---|---|---|
@@ -320,10 +320,10 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 | `harness-dev` + `superpowers` + `archify` | ~953 + ~2,212 + ~261 | `dev`; `superpowers` is ~936 of listing and ~1,276 its SessionStart hook injects |
 | `harness-research` | ~540 | `research` |
 | `harness-slides` | ~421 | `slides` |
-| `harness-frontend` + `ui-ux-pro-max` | ~0 + ~1,084 | `frontend` |
+| `harness-frontend` + `ui-ux-pro-max` | ~0 + ~1,076 | `frontend` |
 | **default** (project, `core,dev`) | **~6,087 tok / session** | other profiles are explicit selections |
-| **worst case** (project, every profile) | **~8,727 tok / session** | ceiling 9,000, enforced in CI |
-| Default / every profile at user scope | ~4,558 / ~6,603 | no rules there |
+| **worst case** (project, every profile) | **~8,719 tok / session** | ceiling 9,000, enforced in CI |
+| Default / every profile at user scope | ~4,558 / ~6,595 | no rules there |
 
 Rules carry `paths: ["**/*"]`, so they load at the first file the session reads rather than at start (`InstructionsLoaded` hook, `load_reason: path_glob_match`). A session that reads no file does not pay for them.
 
@@ -363,7 +363,7 @@ So instead of pinning numbers into a document, they moved into **a script that r
 
 **LSPs are zero, and so is a hook that prints nothing.** A SessionStart hook that injects text is not: Superpowers' costs more than any single file we ship, and this section called hooks free until 2026-12-25. The conclusion *only skills cost anything* was wrong too — **rules cost more than skills.** Our per-skill unit cost is high (Superpowers: ~936 across 15, so ~62 each, against our ~178) because ours carry English and Korean triggers plus negative routing together, and whether that convention earns its cost is measured in §4b. We observed external skills attaching to Korean prompts **on an English description alone**, so this stays an open question.
 
-**Adding is not addition, it is a trade.** There is ~273 tok of headroom under the ceiling (2026-12-25), about one skill description. To go past it, either say what comes out in the same change, or raise `CONTEXT_CEILING` in the Makefile with a reason.
+**Adding is not addition, it is a trade.** There is ~281 tok of headroom under the ceiling (2026-12-25), about one skill description. To go past it, either say what comes out in the same change, or raise `CONTEXT_CEILING` in the Makefile with a reason.
 
 **We also learned there is a second axis.** `skill-creator` is 112 always-on and 10.9k when called — a short description over a huge body. We have built the opposite way. Which is right is decided by call frequency: a frequently triggered skill needs a cheap body, and a rarely used tool needs a cheap description. Design on always-on cost alone and this axis is invisible.
 

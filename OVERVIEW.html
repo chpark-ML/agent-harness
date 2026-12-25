@@ -235,7 +235,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
         <div class="stat"><span class="num">1174</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
         <div class="stat"><span class="num">33/35</span><span class="lab">사고 차단</span><span class="sub">대가는 정상 작업 오탐 2/30</span></div>
         <div class="stat"><span class="num">59/60</span><span class="lab">스킬 라우팅</span><span class="sub">최초 스킬 5개 × 프롬프트 12개</span></div>
-        <div class="stat"><span class="num">~8,727</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. 2026-12-25에 계산법 교체</span></div>
+        <div class="stat"><span class="num">~8,719</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. 2026-12-25에 계산법 교체</span></div>
       </div>
       <p class="src">출처: README.md (배지, Verification) · docs/agent-layer.md §4, §4b</p>
 
@@ -628,7 +628,7 @@ harnessctl uninstall --scope user    <span class="c"># 선언형 절반만</span
           <li><code>harnessctl uninstall</code></li><li>플러그인</li><li>마켓플레이스</li><li>shim</li>
         </ol>
         <p><code>harnessctl</code>이 플러그인 캐시 안에 있어서, 플러그인을 먼저 지우면 선언형 절반을 되돌릴 도구가 사라집니다. 보고만 하고 지우지 않는 것이 셋 있습니다. 부트스트랩한 jq, <code>npm -g</code> 언어 서버, 이 하네스가 설치하지 않은 플러그인과 마켓플레이스입니다. 편집했을 수 있는 템플릿(<code>CLAUDE.md</code>, <code>*-paths.txt</code>, <code>gh-account.txt</code>)은 기본으로 남기고 <code>--purge-templates</code>로 함께 지웁니다.</p>
-        <p><b>검증된 성질:</b> 제거 후 <code>settings.json</code>은 설치 전과 <code>jq -S</code> 기준으로 정준 동일합니다. 234개 assertion이 이를 확인합니다.</p>
+        <p><b>검증된 성질:</b> 제거 후 <code>settings.json</code>은 설치 전과 <code>jq -S</code> 기준으로 정준 동일합니다. 238개 assertion이 이를 확인합니다.</p>
         <p>Codex 설치분은 <code>uninstall.sh</code>에 같은 <code>--agent</code>를 줍니다.</p>
         <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninstall.sh | bash -s -- --agent codex --scope project --dry-run
 curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninstall.sh | bash -s -- --agent codex --scope project</code><button class="copy" type="button">복사</button></div>
@@ -845,12 +845,12 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
         <h3>상시 컨텍스트 예산</h3>
         <p>LSP는 상시 토큰을 쓰지 않습니다. 훅은 세션 시작 때 본문을 넣는 것만 비용이 있고, Superpowers가 여기에 해당합니다. <code>make verify</code>는 천장 9,000을 넘으면 실패하고, CI가 완전한 설치에서 이를 따로 강제합니다.</p>
         <div class="card">
-          <div class="meter" role="img" aria-label="천장 9,000 tok 중 기본 core,dev project 스코프 약 6,087, 전 프로파일 약 8,727">
-            <div class="track"><span class="seg def" style="width:67.63%"></span><span class="seg worst" style="width:29.33%"></span></div>
+          <div class="meter" role="img" aria-label="천장 9,000 tok 중 기본 core,dev project 스코프 약 6,087, 전 프로파일 약 8,719">
+            <div class="track"><span class="seg def" style="width:67.63%"></span><span class="seg worst" style="width:29.24%"></span></div>
             <div class="legend">
               <span><i class="sw def"></i>기본 <code>core,dev</code> ~6,087</span>
-              <span><i class="sw worst"></i>전 프로파일까지 ~8,727</span>
-              <span><i class="sw room"></i>천장 9,000 (여유 ~273)</span>
+              <span><i class="sw worst"></i>전 프로파일까지 ~8,719</span>
+              <span><i class="sw room"></i>천장 9,000 (여유 ~281)</span>
             </div>
           </div>
           <p class="src">project 스코프, 2026-12-25, 소스 바이트에서 추정(나누는 값은 실제 요청의 토큰 수로 맞춤). 출처: docs/agent-layer.md §4 · Makefile CONTEXT_CEILING</p>
@@ -868,10 +868,10 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
               <tr><td><code>harness-dev</code> + <code>superpowers</code> + <code>archify</code></td><td class="n">~953 + ~2,212 + ~261</td><td><code>dev</code></td></tr>
               <tr class="new-row"><td><code>harness-research</code></td><td class="n">~540</td><td><code>research</code></td></tr>
               <tr><td><code>harness-slides</code></td><td class="n">~421</td><td><code>slides</code></td></tr>
-              <tr><td><code>harness-frontend</code> + <code>ui-ux-pro-max</code></td><td class="n">~0 + ~1,084</td><td><code>frontend</code></td></tr>
+              <tr><td><code>harness-frontend</code> + <code>ui-ux-pro-max</code></td><td class="n">~0 + ~1,076</td><td><code>frontend</code></td></tr>
               <tr class="sum"><td>기본 (project, <code>core,dev</code>)</td><td class="n">~6,087</td><td>세션당</td></tr>
-              <tr class="sum"><td>최악 (project, 전 프로파일)</td><td class="n">~8,727</td><td>천장 9,000</td></tr>
-              <tr><td>user 스코프 기본 / 전 프로파일</td><td class="n">~4,558 / ~6,603</td><td>rules 없음</td></tr>
+              <tr class="sum"><td>최악 (project, 전 프로파일)</td><td class="n">~8,719</td><td>천장 9,000</td></tr>
+              <tr><td>user 스코프 기본 / 전 프로파일</td><td class="n">~4,558 / ~6,595</td><td>rules 없음</td></tr>
             </tbody>
           </table>
         </div>

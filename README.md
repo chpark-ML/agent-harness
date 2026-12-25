@@ -207,11 +207,11 @@ Profiles fall on three different axes — what you *do*, what you *produce*, and
 | **Rule files** | `workflow.md` | `review.md` | `notes.md` | | | |
 | **Executables** | `harnessctl` (install/verify/undo)<br>`harness-log` ([session history → HTML](docs/harness-log.md)) | | | | | |
 | **External tools** | | | | [`slides-grab`](https://www.npmjs.com/package/slides-grab) (npm) | | language server (LSP) |
-| **Claude Code context** | ~1,847 tok | **+4,240** | **+1,135** | **+421** | **+1,084** | **0** |
+| **Claude Code context** | ~1,847 tok | **+4,240** | **+1,135** | **+421** | **+1,076** | **0** |
 
 The maintained skill and dependency inventory is in [agent-layer §3](docs/agent-layer.md#3-categories-and-the-adoption-ladder).
 
-**Claude Code context.** The default `core,dev` at project scope costs **~6,087 tok per session**; project scope with everything is **~8,727 tok per session** (2026-12-25). At user scope the same two are ~4,558 and ~6,603. The figures are estimated from source bytes, with divisors calibrated on real requests; earlier releases published ~5,957 from an estimator that missed about half the cost of our descriptions and all of the text Superpowers injects at session start (~1,276). LSP adds nothing. **The 9,000 ceiling is the gate**, enforced by CI on a complete install.
+**Claude Code context.** The default `core,dev` at project scope costs **~6,087 tok per session**; project scope with everything is **~8,719 tok per session** (2026-12-25). At user scope the same two are ~4,558 and ~6,595. The figures are estimated from source bytes, with divisors calibrated on real requests; earlier releases published ~5,957 from an estimator that missed about half the cost of our descriptions and all of the text Superpowers injects at session start (~1,276). LSP adds nothing. **The 9,000 ceiling is the gate**, enforced by CI on a complete install.
 
 `make context-budget` counts this from source and `make verify` fails past the ceiling of 9,000. **Do not edit those numbers by hand** — an earlier table counted skills only and was wrong by 3.6×.
 

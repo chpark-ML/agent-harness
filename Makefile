@@ -14,7 +14,7 @@ TRIGGER_RUNS ?= 3
 CONV_TRIALS  ?= 6
 
 # Always-on context the harness costs a consumer, worst case (project scope,
-# every profile). Measured at 8727 on 2026-12-25 from source bytes; CI enforces
+# every profile). Measured at 8719 on 2026-12-25 from source bytes; CI enforces
 # the ceiling on a complete install. Headroom is not spare room to fill.
 # Raising the ceiling requires an explicit decision — see scripts/context-budget.sh.
 CONTEXT_CEILING ?= 9000
