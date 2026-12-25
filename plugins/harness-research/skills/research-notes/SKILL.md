@@ -1,6 +1,6 @@
 ---
 name: research-notes
-description: "Use to create or maintain the five-document research-note set (STATUS, experiment_plan, FINDINGS, ARTIFACTS, review_log) for a research project — bootstrapping the set in a new project directory, or recording a result into the right file afterwards. 한국어 트리거: '연구 노트 세팅', '실험 기록 어디에 남겨', 'STATUS 갱신해줘', '이 결과 기록해줘', 'FINDINGS 정리', '체크포인트 남겨줘'. 재현 가능한 *실행* 셋업(seed·환경·config)은 이 스킬 말고 repro-checklist, PR 생성은 pr-create 로."
+description: "Create or maintain a research project's five notes (STATUS, experiment_plan, FINDINGS, ARTIFACTS, review_log): set them up, or record a result in the right file. 한국어 트리거: '연구 노트 세팅', '이 결과 기록해줘', 'STATUS 갱신해줘', 'FINDINGS 정리', '체크포인트 남겨줘'. 이 스킬 말고: 시드·환경·config 는 repro-checklist, PR 생성은 pr-create."
 ---
 
 # research-notes

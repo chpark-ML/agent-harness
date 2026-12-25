@@ -1,6 +1,6 @@
 ---
 name: cross-model-review
-description: "Use when the user wants the current commit range reviewed by a different model — checks that Chrome and a logged-in ChatGPT session are actually reachable, sends the `main..HEAD` diff only after explicit consent, and reports the outside findings with our own verdict on each. 한국어 트리거: 'ChatGPT 한테도 리뷰받아줘', 'GPT 의견도 들어보자', '다른 모델로 교차 검토해줘', '외부 의견도 받아보자'. 모델을 지정하지 않은 머지 전 자기검토는 이 스킬 말고 requesting-code-review, 이미 열린 PR 은 pr-review, 받은 리뷰에 대응하는 것은 receiving-code-review 로."
+description: "Use when the user wants the current commit range reviewed by a different model, through the ChatGPT session in their own Chrome. Sends the diff only after explicit consent and judges each outside finding. 한국어 트리거: 'ChatGPT 한테도 리뷰받아줘', 'GPT 의견도 들어보자', '다른 모델로 교차 검토해줘', '외부 의견도 받아보자'. 이 스킬 말고: 모델 지정 없는 자기검토는 requesting-code-review, 열린 PR 은 pr-review, 받은 리뷰 대응은 receiving-code-review."
 ---
 
 # cross-model-review

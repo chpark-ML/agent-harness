@@ -296,34 +296,55 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 | Output tools | `plugins/harness-core/scripts/verify-harness-log.sh` — 44 cases. The same three kinds as a hook, but centred on **must-not-appear**: if tool output, a subagent transcript, a skill injection or a compaction summary leaked onto the page, then in a repository running `secret-scrubber` whatever a command printed would survive in a file ([harness-log](harness-log.md)) |
 | Document references | `scripts/verify-doc-refs.sh` — does the file a link points at exist, does `#anchor` resolve to a heading, and does the first segment of a path an instruction file calls exist. Runs its own 19 cases first (false positives being this checker's only failure mode) |
 | Check total | `scripts/verify-check-total.sh` — do the three published totals (the README badge, the README table, §4 of this document) agree with each other **and with what the run actually produced**. `make verify-all` runs verify and then reads its output |
-| Context budget | `scripts/context-budget.sh` — sums the always-on footprint **of what this harness ships** (declarative plus our plugins) per scope × profile and fails past `CONTEXT_CEILING`. Third-party plugins the user installs are deliberately outside the gate — a consumer's install must not turn our CI red — and are reported informationally by `harnessctl doctor`, whose composite section prices every enabled plugin with `claude plugin details` (added after two third-party installs pushed a real session past the ceiling while the gate printed green, 2026-08-13). **That is no longer the same instrument as this table**, and the gap is stated in `doctor`'s own output rather than left for a reader to derive: `claude plugin details` omits output styles, so `doctor`'s composite under-reports by the size of whichever style is active — 298 tok for ours, and unknown for a third-party plugin shipping one. Teaching `doctor` to price a style is the thorough fix and is more machinery than one occurrence earns. The file list is a glob, so a new rule cannot become quietly free. **Output styles are measured by bytes here rather than taken from `claude plugin details`**, because that command's component inventory and its `Always-on` figure both omit them — verified on this tree, where `harness-core` reports the same number with and without a style in its directory. Only the **largest** style counts, not the sum: Claude Code holds exactly one active at a time |
+| Context budget | `scripts/context-budget.sh` — sums the always-on footprint **of what this harness ships** (declarative plus our plugins) per scope × profile and fails past `CONTEXT_CEILING`. Third-party plugins the user installs are deliberately outside the gate — a consumer's install must not turn our CI red — and are reported informationally by `harnessctl doctor`, whose composite section prices every enabled plugin with `claude plugin details` (added after two third-party installs pushed a real session past the ceiling while the gate printed green, 2026-08-13). **That is not the same instrument as this table**: `claude plugin details` read 1.4–3.3× the real cost when logged in, and it omits output styles. `doctor` says so in its output and points at `/context`. The file list is a glob, so a new rule cannot become quietly free. Only the **largest** style counts, not the sum: Claude Code holds exactly one active at a time |
 | Manifests | `claude plugin validate --strict` — its own CI job. Everything else runs without the CLI |
 | Syntax | `make syntax` — parses every shipped script with `bash -n` |
 | Conventions and skills | Human review plus [`harness-reviewer`](../.claude/agents/harness-reviewer.md)'s structural audit |
 
-**Now**: 7 hook verifiers / 295 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 234 assertions, context-budget gate 19, inventory figures 35 + selftest 7, frontmatter 18 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 96 and bootstrap 33, document references 107 files + 23 own cases, documented commands 70 + 19, context-budget ceiling 1 — a total of 1167. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
+**Now**: 7 hook verifiers / 295 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 238 assertions, context-budget gate 22, inventory figures 35 + selftest 7, frontmatter 18 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 96 and bootstrap 33, document references 107 files + 23 own cases, documented commands 70 + 19, context-budget ceiling 1 — a total of 1174. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
 
 **The document-reference checker earned its place on its first run.** The bodies of `pr-review` and `research-notes` gave the checklist's location as `rules/harness/…` — while `pr-create` writes the same location as `.claude/rules/harness/…`. A path that does not resolve from the project root, inside a skill body where nobody was looking. The second ledger occurrence that caused this checker to exist was exactly that kind.
 
 **And it produced three false positives first.** The frozen corpus (`evals/prose-corpus.md`) is a copy of past documents, so its links are relative to the original location, and the relative links in the `declarative/` payload are correct relative to their *post-install* location. All three were removed by fixing the checker — going the other way would have made correct things wrong. The last one especially: the ledger was *quoting a broken link as evidence*, and because inline code was not stripped, the quotation was counted as a real link. **The discipline of adding the opposite-direction case when widening a guard applies here too.**
 
-**Context cost is counted by `make context-budget`.** The following is the complete isolated macOS install measurement, Claude Code 2.1.332, 2026-11-30, with `--require-plugins`: a scratch `CLAUDE_CONFIG_DIR` assembled the way the CI job does it (this tree's marketplace, `core dev research slides frontend` plus Superpowers), after `research` 1.1.0 added `deep-research`. Partial measurements do not price the whole harness. CI independently enforces the ceiling on a complete install; plugin estimates can differ by environment.
+**Context cost is counted by `make context-budget`.** It reads bytes from the sources: our plugins from this tree, third-party dependencies from the plugin cache. The figures below are from 2026-12-25 with `--require-plugins`. CI enforces the ceiling on a complete install.
 
 | What | Always loaded | When |
 |---|---|---|
-| `CLAUDE.md` | **~742 tok** | both user and project; copied only when absent |
-| `rules/core/workflow.md` | **~626** | project only |
-| `rules/dev/review.md` | **~742** | project only, `--with dev` |
-| `rules/research/notes.md` | **~542** | project only, `--with research` |
-| `output-styles/report.md` | **~173** | while selected |
-| `harness-core` | ~159 | always |
-| `harness-dev` + `superpowers` + `archify` | ~625 + ~706 + ~167 | `dev` |
-| `harness-research` | ~391 (`deep-research` ~150 of it) | `research` |
-| `harness-slides` | ~373 | `slides` |
-| `harness-frontend` + `ui-ux-pro-max` | ~0 + ~711 | `frontend` |
-| **default** (project, `core,dev`) | **~3,940 tok / session** | other profiles are explicit selections |
-| **worst case** (project, every profile) | **~5,957 tok / session** | ceiling 9,000, enforced in CI |
-| Default / every profile at user scope | ~2,572 / ~4,047 | no rules there |
+| `CLAUDE.md` | **~684 tok** | both user and project; copied only when absent |
+| `rules/core/workflow.md` | **~715** | project only |
+| `rules/dev/review.md` | **~814** | project only, `--with dev` |
+| `rules/research/notes.md` | **~595** | project only, `--with research` |
+| `output-styles/report.md` | **~231** | while selected |
+| `harness-core` | ~217 | always |
+| `harness-dev` + `superpowers` + `archify` | ~953 + ~2,212 + ~261 | `dev`; `superpowers` is ~936 of listing and ~1,276 its SessionStart hook injects |
+| `harness-research` | ~540 | `research` |
+| `harness-slides` | ~421 | `slides` |
+| `harness-frontend` + `ui-ux-pro-max` | ~0 + ~1,084 | `frontend` |
+| **default** (project, `core,dev`) | **~6,087 tok / session** | other profiles are explicit selections |
+| **worst case** (project, every profile) | **~8,727 tok / session** | ceiling 9,000, enforced in CI |
+| Default / every profile at user scope | ~4,558 / ~6,603 | no rules there |
+
+Rules carry `paths: ["**/*"]`, so they load at the first file the session reads rather than at start (`InstructionsLoaded` hook, `load_reason: path_glob_match`). A session that reads no file does not pay for them.
+
+**The estimator was replaced, 2026-12-25.** The plugin half used to come from `claude plugin details`, and that figure follows the login state: with one CLI (2.1.358) on one machine `harness-core` read ~159 logged out and ~897 logged in. CI is logged out. The gap had been put down to macOS against Linux, and that was wrong. Neither figure is what a session pays, so each piece was priced on real requests instead: `claude -p`, Opus 5.6, `usage.input_tokens` with the piece minus without it.
+
+| Piece | Old published | `details`, logged in | Real request | New estimate |
+|---|---|---|---|---|
+| `harness-core` 1.29.0 | 159 | 897 | **328** | 314 |
+| `harness-dev` 1.6.0 | 625 | 1,855 | **1,290** | 1,264 |
+| `harness-research` 1.1.0 | 391 | 1,342 | **775** | 778 |
+| `harness-slides` 1.7.1 | 373 | 1,302 | **733** | 760 |
+| `superpowers` 7.0.2, listing | 706 | 1,414 | **871** | 936 |
+| `superpowers` 7.0.2, injected at start | not counted | not counted | **1,305** | 1,276 |
+| `archify` | 167 | 819 | **248** | 261 |
+| `ui-ux-pro-max` 2.13.0 | 711 | 1,650 | **1,091** | 1,084 |
+| `output-styles/report.md` | 173 | not counted | **200** | 231 |
+| `CLAUDE.md` and three rules, before the trim below | 2,652 | not counted | **3,536** | 3,433 |
+
+By that measure the harness was already over its own ceiling: ~10,380 real against 9,000, while the gate printed ~5,957. The divisors belong to one tokenizer. Rerun the subtraction when the default model changes. `session-brief` also adds the repository state at start, under 200 tok here; it varies by repository and is not in the table.
+
+**Diet review, 2026-12-25:** the eleven skill descriptions, `CLAUDE.md` and the three rules were shortened to fit. Real requests put the removed text at 1,500 tok: descriptions 2,966 → 2,102, prose 3,536 → 2,900. Every rule heading keeps its number except in `notes.md`, whose R1–R5 became rows and bullets. Each description keeps its Korean triggers and names the same neighbors to route to. What went is procedure the skill body already carries, repeated trigger phrases, and the comment-cleanup detail that lives in `pr-review`'s [comment-review reference](../plugins/harness-dev/skills/pr-review/references/comment-review.md). The credits in `CLAUDE.md` moved into a block comment, which Claude Code strips before loading (checked: a word planted in the comment never reached the model, one in the text did). **Routing has not been re-measured on the new descriptions.** The scores in §4b describe the old ones.
 
 **Diet review, 2026-10-03:** removed repeated rationale, duplicated workflow instructions and long examples from the five always-on instruction files; their combined bytes fell from 24,302 to 10,052 (58.6%). The six principles, branch/PR/commit contracts, gap ledger and authorization procedure, review checklist, research document contracts and output-style provenance remain. Repository-only `CLAUDE.md` was condensed separately. All guards, skill descriptions, routing boundaries and zero-context language profiles remain. Core moves to 1.25.0 so consumers receive the managed-rule and style changes; existing user-edited `CLAUDE.md` files are preserved.
 
@@ -340,9 +361,9 @@ Behavioral equivalence remains **unmeasured**. The first scratch-config benchmar
 
 So instead of pinning numbers into a document, they moved into **a script that reads the source**, and `make verify` fails past the ceiling. The file list is a glob — a hardcoded list is the path by which a new rule file becomes quietly free.
 
-**Hooks and LSPs are still zero** (`plugin details` classifies them as "harness-only — no model context cost"). What changed is that the conclusion *only skills cost anything* was wrong — **rules cost more than skills.** Our per-skill unit cost is high (Superpowers: 688 across 14, so ~49 each, against our ~240) because ours carry English and Korean triggers plus negative routing together, and whether that convention earns its cost is measured in §4b. We observed external skills attaching to Korean prompts **on an English description alone**, so this stays an open question.
+**LSPs are zero, and so is a hook that prints nothing.** A SessionStart hook that injects text is not: Superpowers' costs more than any single file we ship, and this section called hooks free until 2026-12-25. The conclusion *only skills cost anything* was wrong too — **rules cost more than skills.** Our per-skill unit cost is high (Superpowers: ~936 across 15, so ~62 each, against our ~178) because ours carry English and Korean triggers plus negative routing together, and whether that convention earns its cost is measured in §4b. We observed external skills attaching to Korean prompts **on an English description alone**, so this stays an open question.
 
-**Adding is not addition, it is a trade.** There is ~3,043 tok of headroom under the ceiling (complete scratch install, 2026-11-30), and it is there for the next one thing, not to be filled. To go past it, either say what comes out in the same change, or raise `CONTEXT_CEILING` in the Makefile with a reason.
+**Adding is not addition, it is a trade.** There is ~273 tok of headroom under the ceiling (2026-12-25), about one skill description. To go past it, either say what comes out in the same change, or raise `CONTEXT_CEILING` in the Makefile with a reason.
 
 **We also learned there is a second axis.** `skill-creator` is 112 always-on and 10.9k when called — a short description over a huge body. We have built the opposite way. Which is right is decided by call frequency: a frequently triggered skill needs a cheap body, and a rarely used tool needs a cheap description. Design on always-on cost alone and this axis is invisible.
 
@@ -375,7 +396,7 @@ Boundary cases earn the most of the three kinds. A verifier with only block case
 | **Skill routing** | Does work reach the skill we said it would? | **59/60** | Descriptive. The 6/6 negatives confirmed across three runs each |
 | **Deck number traceability** | Does the filter have holes? | 41 flagged of 143 tokens in the frozen corpus, **0 new unclassified shapes** | Deterministic |
 | **LSP** | Does it improve tokens or accuracy? | accuracy 3/3 against 3/3, tokens −6.3% | **Inconclusive** — this design can only resolve effects above 61% |
-| **Installer** | Does uninstall restore the original? | 234 assertions | An invariant, not an A/B subject |
+| **Installer** | Does uninstall restore the original? | 238 assertions | An invariant, not an A/B subject |
 
 **The Claude benchmark session measurements above came from `model=opus` and `effort=high`** (change them with `BENCH_MODEL` and `BENCH_EFFORT`). The first version did not pass these through and inherited the caller's `settings.json`, and which configuration produced a number was recorded nowhere — no comparison with another machine's figures was possible, and a reader had no way to know. The benches now print it at the start.
 
@@ -674,7 +695,7 @@ This may have been worth more than the measurements. All ten **looked identical 
 
 - **The two PR-stage conventions.** Impossible locally for the two reasons above. A throwaway repository on a real forge would do it.
 - **The rest of `CLAUDE.md`'s principles.** The branch convention was measured, but whether "Simplicity First" actually makes code simpler is hard to write a grading criterion for. `skill-creator`'s grader subagent is the candidate for that seat — and `ponytail` (§3b) has already run this exact measurement, so the design is there to copy.
-- **The installer is not an A/B subject in principle.** "Uninstall restores the original" is an invariant, not a claim with a comparison group, and `scripts/verify-install.sh`'s 234 assertions pin it (particularly that `settings.json` is canonically identical after uninstall).
+- **The installer is not an A/B subject in principle.** "Uninstall restores the original" is an invariant, not a claim with a comparison group, and `scripts/verify-install.sh`'s 238 assertions pin it (particularly that `settings.json` is canonically identical after uninstall).
 - **The [`Report` output style](output-styles.md), on both of its claims.** It shipped measured on cost (298 tok, counted by `context-budget.sh` because `claude plugin details` does not see output styles) and unmeasured on effect. Two questions, and the instrument for both already exists — the offline reviewer built for the 2026-08-08 report-quality run, which scores real reports from a session transcript and costs nothing per turn. **Does the style change report quality?** A paired run, same corpus, style on and off. **Does it collide with `CLAUDE.md` §6?** The style governs length and the section governs content, which is why they were written not to overlap; whether brevity nonetheless eats the plain-meaning-first sentence §6 asks for is a different question from whether the two texts contradict. Until both are run, the style is a considered guess, and this row is the honest label on it.
 
 ## 5. Guide vs Guard

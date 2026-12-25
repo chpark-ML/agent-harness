@@ -1,6 +1,6 @@
 ---
 name: project-verification
-description: "Create or refresh a project-local verification skill with runnable user journeys and durable evidence, grounded in the repository's existing commands. Use when asked to write reusable runtime verification instructions or a verification feature map. 한국어 트리거: '이 프로젝트 검증 스킬 만들어줘', '실행 검증 절차 정리해줘', '검증 지침 갱신해줘'. 기존 가드 테스트 실행은 이 스킬 말고 verify, 일반 버그 수정은 systematic-debugging, 열린 PR 검토는 pr-review 로."
+description: "Create or refresh a project-local verification skill: runnable user journeys, a feature map and durable evidence, from the repository's existing commands. 한국어 트리거: '이 프로젝트 검증 스킬 만들어줘', '실행 검증 절차 정리해줘', '검증 지침 갱신해줘'. 이 스킬 말고: 가드 훅 테스트 실행은 verify, 버그 수정은 systematic-debugging, 열린 PR 은 pr-review."
 ---
 
 # Project verification

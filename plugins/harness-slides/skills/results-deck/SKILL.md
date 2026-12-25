@@ -1,6 +1,6 @@
 ---
 name: results-deck
-description: "Use when development or research results in this repository need to become a presentation — turns the repo's own artifacts (FINDINGS, ARTIFACTS, experiment_plan, a changeset, a release) into a deck outline in which every number is traceable to the run that produced it, then hands rendering to slides-grab. Use it for the development side too — a release readout, a stakeholder or sprint review, a demo — any time a changelog, PR list, or benchmark output has to become something people sit through. Reach for it even when the user never says 'slides' or 'deck': a readout, a write-up, or 자료 built from work already in the repo is this skill. 한국어 트리거: '결과 발표자료 만들어줘', '실험 결과 슬라이드로', '이번 작업 발표용으로 정리', '데모/리뷰 자료 만들어줘', '연구 결과 정리해서 보여줘', '릴리스 정리해서 보고 자료로', '스테이크홀더 리뷰용으로 정리해줘'. 슬라이드의 *렌더링·디자인·편집·PDF 변환* 은 이 스킬 말고 slides-grab 의 스킬들로 (slides-grab-plan/html/design/export), 노트 자체를 만들고 유지하는 것은 research-notes 로."
+description: "Use when work in this repo must become something people sit through — a deck, readout, demo, sprint or stakeholder review, release summary — even if nobody says 'slides'. Builds an outline whose every number traces to its run, then hands rendering to slides-grab. 한국어 트리거: '결과 발표자료 만들어줘', '실험 결과 슬라이드로', '발표용으로 정리', '연구 결과 정리해서 보여줘', '스테이크홀더 리뷰용으로 정리해줘'. 이 스킬 말고: 렌더링·디자인·편집·PDF 변환은 slides-grab 스킬, 노트 작성은 research-notes."
 ---
 
 # results-deck

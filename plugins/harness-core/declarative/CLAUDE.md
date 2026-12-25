@@ -1,12 +1,17 @@
 # CLAUDE.md
 
-Behavioral defaults installed by [agent-harness](https://github.com/chpark-ML/agent-harness).
+<!--
+Behavioral defaults installed by agent-harness (https://github.com/chpark-ML/agent-harness).
+The installer copies this file only when absent. Add project instructions below the marker.
 
-The installer copies this file only when absent. Add project instructions below the marker. Path-scoped overrides live in `.claude/rules/harness/`; a narrower scope wins. Skills load on intent.
+Provenance: §1–§4 condense the MIT-licensed karpathy-guidelines
+(https://github.com/multica-ai/andrej-karpathy-skills). §5's ledger mechanism is adapted from the
+CC BY 4.0 task-observer (https://github.com/rebelytics/one-skill-to-rule-them-all). §6 is ours.
 
-**Language:** match the user's prompt; keep code, paths and command names unchanged. Use judgment for trivial tasks.
+Claude Code strips block comments from CLAUDE.md before loading it, so this costs no context.
+-->
 
-**Provenance:** §1–§4 condense the MIT-licensed [karpathy-guidelines](https://github.com/multica-ai/andrej-karpathy-skills). §5's ledger mechanism is adapted from the CC BY 4.0 [task-observer](https://github.com/rebelytics/one-skill-to-rule-them-all); §6 is ours.
+Path-scoped overrides live in `.claude/rules/harness/`; a narrower scope wins. Match the user's language; keep code, paths and command names unchanged. Use judgment for trivial tasks.
 
 ## 1. Think Before Coding
 
@@ -22,15 +27,15 @@ Every changed line must serve the request. Match existing style; keep unrelated 
 
 ## 4. Goal-Driven Execution
 
-Define an observable success check and run it before reporting completion. For documents, configuration and generated artifacts, build or execute where applicable and inspect the result. Report verification limits.
+Define an observable success check and run it before reporting completion. Build or execute documents, configuration and generated artifacts where applicable and inspect the result. Report verification limits.
 
 ## 5. Surface Harness Gaps
 
 When a harness instruction, hook, skill or installer is wrong:
 
-- Append the observation to `.claude/harness-gaps.md` in the same turn: date, file and line, symptom, and occurrence number. Record first occurrences too; create the ledger if absent.
-- Report `*harness gap*: <file>:<line> — <diagnosis>` with a concrete before/after proposal when the pattern has occurred twice or an explicit retro calls for it. Read the ledger before counting repeats; an empty ledger proves nothing.
-- Obtain authorization before editing the harness and keep the fix separate from feature work. Fix the upstream source: managed rules and plugin caches are replaced on update.
+- Append it to `.claude/harness-gaps.md` in the same turn, first occurrences included: date, file and line, symptom, occurrence number.
+- At the second occurrence or in a retro, report `*harness gap*: <file>:<line> — <diagnosis>` with a concrete before/after. Count from the ledger; an empty ledger proves nothing.
+- Obtain authorization before editing the harness and keep the fix separate from feature work. Fix the upstream source: updates replace managed rules and plugin caches.
 - Do not silently disable a guard or route around a broken skill.
 
 ## 6. Report What Changed

@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: "Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, analyze, and synthesize information. Use for broad surveys, multi-angle investigations, or exhaustive comparisons. Do not use for simple factual lookups or for summarising one known source — answer those directly. 한국어 트리거: '깊게 조사해줘', '선행연구 조사해줘', '여러 출처 교차해서 조사해줘', '비교 조사해줘', 'deep research 해줘'. 조사 결과를 연구 노트에 기록하는 것은 이 스킬 말고 research-notes, 시드·환경 고정과 재현 문제는 repro-checklist, 발표자료는 results-deck, 외부 레포·도구를 하네스에 들일지 판정하는 것은 ecosystem-review 로."
+description: "Research a broad question across many sources with parallel subagents: literature surveys, multi-angle investigations, exhaustive comparisons. Answer simple lookups and single-source summaries directly instead. 한국어 트리거: '깊게 조사해줘', '선행연구 조사해줘', '여러 출처 교차해서 조사해줘', '비교 조사해줘'. 이 스킬 말고: 노트 기록은 research-notes, 재현 문제는 repro-checklist, 발표자료는 results-deck, 외부 도구 도입 판정은 ecosystem-review."
 ---
 
 # Deep Research

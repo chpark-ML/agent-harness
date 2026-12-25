@@ -1,6 +1,6 @@
 ---
 name: engineering
-description: "Apply pstack-derived engineering playbooks for a requested pstack workflow, measured performance work, captured runtime traces, change-impact audits, phased migrations, or session handoffs. 한국어 트리거: 'pstack 방식으로', '성능 개선 플레이북', '프로파일 분석해줘', '변경 영향 범위 검증', '다음 세션 인수인계'. 일반 버그 수정은 이 스킬 말고 systematic-debugging, 열린 PR 리뷰는 pr-review, ChatGPT 등 외부 모델 크로스모델 리뷰는 cross-model-review, 검증 스킬 생성·갱신은 project-verification, PR 생성은 pr-create 로."
+description: "Use for a requested pstack workflow, measured performance work, captured profiles or traces, change-impact audits, phased migrations, or session handoffs. 한국어 트리거: 'pstack 방식으로', '성능 개선 플레이북', '프로파일 분석해줘', '변경 영향 범위 검증', '다음 세션 인수인계'. 이 스킬 말고: 버그 수정은 systematic-debugging, 열린 PR 은 pr-review, 외부 모델 리뷰는 cross-model-review, 검증 스킬 생성은 project-verification, PR 생성은 pr-create."
 ---
 
 # Engineering

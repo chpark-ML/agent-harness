@@ -1,6 +1,6 @@
 ---
 name: pr-create
-description: "Use when the user wants the current work turned into a pull request following this repo's conventions — detect the working state, branch off the default branch if needed, commit in semantic units, push, and open the PR with `gh`. Stops at PR open; never merges. 한국어 트리거: 'PR 올려', 'PR 만들어줘', '이거 PR 로', '커밋하고 푸시해줘'. 이미 열린 PR 을 읽고 리뷰하는 것은 이 스킬 말고 pr-review, 머지 전 커밋 범위 자기검토는 requesting-code-review 로. Superpowers 의 finishing-a-development-branch 가 'PR 을 만든다' 를 택했다면 그 다음이 이 스킬이다 — 그쪽이 따르라고 말하는 저장소 규약이 여기 있다."
+description: "Use when the user wants the current work turned into a pull request by this repo's conventions: branch, semantic commits, push, open with `gh`. Stops at PR open; never merges. 한국어 트리거: 'PR 올려', 'PR 만들어줘', '커밋하고 푸시해줘'. 이 스킬 말고: 열린 PR 리뷰는 pr-review, 머지 전 커밋 범위 자기검토는 requesting-code-review. finishing-a-development-branch 가 PR 생성을 택하면 이 스킬로 잇는다."
 ---
 
 # pr-create

@@ -7,9 +7,9 @@
 
 <p align="center">
   <a href="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml"><img alt="verify" src="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml/badge.svg"></a>
-  <img alt="checks" src="https://img.shields.io/badge/checks-1167-blue">
+  <img alt="checks" src="https://img.shields.io/badge/checks-1174-blue">
   <img alt="incidents stopped" src="https://img.shields.io/badge/incidents%20stopped-33%2F35-success">
-  <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-6.0k%2F9k-informational">
+  <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-8.7k%2F9k-informational">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
@@ -182,7 +182,7 @@ By hand still works. Both `harnessctl` commands end by listing what is actually 
 
 Templates you may have edited — `CLAUDE.md`, `*-paths.txt`, `gh-account.txt` — are kept by default; add `--purge-templates` to remove those too.
 
-**A verified property:** after uninstall, `settings.json` is **canonically identical** to what it was before (`jq -S`). The installer reverts only the receipt it wrote (`harness-manifest.json`) and touches nothing else. 234 assertions hold that line.
+**A verified property:** after uninstall, `settings.json` is **canonically identical** to what it was before (`jq -S`). The installer reverts only the receipt it wrote (`harness-manifest.json`) and touches nothing else. 238 assertions hold that line.
 
 ### Requirements
 
@@ -207,11 +207,11 @@ Profiles fall on three different axes — what you *do*, what you *produce*, and
 | **Rule files** | `workflow.md` | `review.md` | `notes.md` | | | |
 | **Executables** | `harnessctl` (install/verify/undo)<br>`harness-log` ([session history → HTML](docs/harness-log.md)) | | | | | |
 | **External tools** | | | | [`slides-grab`](https://www.npmjs.com/package/slides-grab) (npm) | | language server (LSP) |
-| **Claude Code context** | ~1,700 tok | **+2,240** | **+933** | **+373** | **+711** | **0** |
+| **Claude Code context** | ~1,847 tok | **+4,240** | **+1,135** | **+421** | **+1,084** | **0** |
 
 The maintained skill and dependency inventory is in [agent-layer §3](docs/agent-layer.md#3-categories-and-the-adoption-ladder).
 
-**Claude Code context.** Hooks and LSP add no always-on tokens. A complete scratch install measured **~3,940 tok per session** for the default `core,dev` at project scope; project scope with everything is **~5,957 tok per session** (macOS, Claude Code 2.1.332, 2026-11-30). User-scope totals were ~2,572 and ~4,047 respectively. Declarative costs use bytes/4; plugin costs come from the CLI and vary by environment. **The 9,000 ceiling is the gate**, enforced by CI on a complete install.
+**Claude Code context.** The default `core,dev` at project scope costs **~6,087 tok per session**; project scope with everything is **~8,727 tok per session** (2026-12-25). At user scope the same two are ~4,558 and ~6,603. The figures are estimated from source bytes, with divisors calibrated on real requests; earlier releases published ~5,957 from an estimator that missed about half the cost of our descriptions and all of the text Superpowers injects at session start (~1,276). LSP adds nothing. **The 9,000 ceiling is the gate**, enforced by CI on a complete install.
 
 `make context-budget` counts this from source and `make verify` fails past the ceiling of 9,000. **Do not edit those numbers by hand** — an earlier table counted skills only and was wrong by 3.6×.
 
@@ -243,7 +243,7 @@ Every layer is compared against stock Claude Code. **This table is the point of 
 | **Conventions** | does written prose change behaviour? | branch naming 0/12 → **10 / 12** (*p* ≈ 0.00007) |
 | **Skill routing** | does work reach the skill we said it would? | **59 / 60** |
 | **LSP** | does it reduce tokens or errors? | **inconclusive** — this sample can only resolve effects above 61% |
-| **Installer** | does uninstall restore the original? | **canonically identical**, 234 assertions |
+| **Installer** | does uninstall restore the original? | **canonically identical**, 238 assertions |
 
 **Read the first row as two numbers.** A guard that blocks everything scores 100% and gets switched off the same day, after which it stops zero. 7% is the price of the 94%.
 
@@ -302,8 +302,8 @@ make context-budget          # always-on token cost per scope and profile
 |---|---|
 | 7 hook verifiers | **295** |
 | session-log renderer | **46** |
-| installer round trip | **234** assertions |
-| context-budget gate | **19** |
+| installer round trip | **238** assertions |
+| context-budget gate | **22** |
 | inventory figures | **35** + selftest **7** |
 | slide claim checker | **50** |
 | block provenance checker | **29** |
@@ -316,7 +316,7 @@ make context-budget          # always-on token cost per scope and profile
 | engineering decision log | **27** |
 | Codex installer and bootstrap | **96** + **33** |
 | context-budget ceiling | **1** |
-| **Total** | **1167** |
+| **Total** | **1174** |
 
 Cases come in three kinds — **no-op** (input the hook must ignore), **block**, and **boundary** (something that resembles what is blocked and must pass). The third is what earns its keep: a verifier with only block cases proves it stops what it should and says nothing about what it lets through, and the second is how guards actually die.
 

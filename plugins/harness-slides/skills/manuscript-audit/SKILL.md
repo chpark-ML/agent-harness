@@ -1,6 +1,6 @@
 ---
 name: manuscript-audit
-description: "Use before submitting or revising a paper, when the numbers in a manuscript need checking against the runs that produced them — audits a LaTeX or Markdown draft in two passes, prose figures against ARTIFACTS.md and every table and figure against the run it names, and reports a ranked list without editing the draft. 한국어 트리거: '논문 수치 검증해줘', '논문이랑 코드 정합성 봐줘', '이 표 어디서 나온 거야', '투고 전에 숫자 점검', '원고 수치 추적 확인', '제출 전 검증'. 결과를 발표자료로 만드는 것은 이 스킬 말고 results-deck, 결과를 노트에 기록하는 것은 research-notes, 실행을 재현 가능하게 만드는 것은 repro-checklist 로."
+description: "Use before submitting or revising a paper, to trace a LaTeX or Markdown draft's numbers, tables and figures to the runs that produced them. Reports a ranked list; never edits the draft. 한국어 트리거: '논문 수치 검증해줘', '논문이랑 코드 정합성 봐줘', '이 표 어디서 나온 거야', '투고 전에 숫자 점검'. 이 스킬 말고: 발표자료는 results-deck, 결과 기록은 research-notes, 재현 셋업은 repro-checklist."
 ---
 
 # manuscript-audit

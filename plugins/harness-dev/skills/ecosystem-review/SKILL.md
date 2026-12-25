@@ -1,6 +1,6 @@
 ---
 name: ecosystem-review
-description: "Use when something outside this repository is being judged for it — an external repo, plugin, skill, marketplace entry or npm tool that someone asks you to review, evaluate, or consider adopting. Settles which of two questions is being answered, reads the body rather than the README, runs the cheap measurements that actually reverse verdicts, and produces a row for the ecosystem table. 한국어 트리거: '이 레포 검토해줘', '이거 우리 하네스에 쓸만해?', '이 플러그인 어때', '흡수할 거 있나', '이거 도입할까', '외부 도구 훑어줘'. 이미 열린 PR 은 이 스킬 말고 pr-review, 우리 저장소의 현재 diff 나 커밋 범위는 code-review 와 superpowers 의 requesting-code-review, 다른 모델에게 같은 변경을 교차 검토받는 것은 cross-model-review 로."
+description: "Use when an external repo, plugin, skill, marketplace entry or npm tool is being reviewed, evaluated or considered for adoption here. Reads what it ships rather than its README, measures, and writes the verdict row. 한국어 트리거: '이 레포 검토해줘', '우리 하네스에 쓸만해?', '이 플러그인 어때', '흡수할 거 있나', '이거 도입할까'. 이 스킬 말고: 열린 PR 은 pr-review, 우리 diff 는 code-review, 커밋 범위는 requesting-code-review, 다른 모델 교차 검토는 cross-model-review."
 ---
 
 # ecosystem-review
@@ -36,10 +36,10 @@ None of these costs a model session:
 claude plugin validate <dir> --strict          # the marketplace's own gate
 D=$(mktemp -d)
 CLAUDE_CONFIG_DIR=$D claude plugin install <name>   # a scratch config, not yours
-CLAUDE_CONFIG_DIR=$D claude plugin details <name>   # always-on tok
+CLAUDE_CONFIG_DIR=$D claude plugin details <name>   # always-on tok, a rough figure
 ```
 
-**Two traps in those three lines, both met in practice.** `validate --strict` passes on a bare repository with a `skills/` directory and no plugin manifest at all, so a green validation is not evidence the thing is installable as a plugin — check for `.claude-plugin/plugin.json` yourself. And `details` prices **only what is installed**, which is why the scratch config is not optional; asked about something absent it suggests `--plugin-dir <path>`, an option `details` does not accept.
+**Two traps in those three lines, both met in practice.** `validate --strict` passes on a bare repository with a `skills/` directory and no plugin manifest at all, so a green validation is not evidence the thing is installable as a plugin — check for `.claude-plugin/plugin.json` yourself. And `details` prices **only what is installed**, which is why the scratch config is not optional; asked about something absent it suggests `--plugin-dir <path>`, an option `details` does not accept. Its figure also moves with the login state: a scratch config is logged out and read 0.5–0.8× the real cost of our seven plugins, a logged-in one 1.4–3.3×. Description bytes / 2.5 came within 8%; add any text a SessionStart hook injects, which `details` leaves out.
 
 Plus: parse every frontmatter block (an unquoted scalar containing a colon-space loads the description **blank** — no triggers, no routing, and nothing says so), and run whatever tests it has.
 
