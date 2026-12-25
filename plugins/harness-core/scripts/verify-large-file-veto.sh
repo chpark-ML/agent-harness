@@ -71,6 +71,37 @@ lcase "'git add .' → block" 2 \
 lcase "directory argument containing a big file → block" 2 \
   '{"tool_name":"Bash","tool_input":{"command":"git add sub"}}'
 
+# Regression: a directory was expanded with `find`, so a large file that was
+# already committed, or ignored, blocked every `git add <dir>` around it. Only
+# what the command would stage counts: untracked and modified files.
+KEPT="$WORK/kept"
+mkdir -p "$KEPT/art/inner" "$KEPT/new" "$KEPT/ign"
+git -C "$KEPT" init -q
+printf '*.log\n' > "$KEPT/.gitignore"
+for f in art/scene.blend art/inner/deep.blend new/fresh.bin ign/run.log; do
+  cp "$REPO/big.bin" "$KEPT/$f"
+done
+git -C "$KEPT" add .gitignore art
+git -C "$KEPT" -c user.email=verify@example.invalid -c user.name=verify commit -qm kept
+printf 'note\n' > "$KEPT/art/note.txt"
+
+kcase() {
+  local name="$1" exp="$2" cmd="$3"
+  run_case "$name" "$exp" "$(jq -cn --arg c "$cmd" '{tool_name:"Bash",tool_input:{command:$c}}')" CLAUDE_PROJECT_DIR="$KEPT"
+}
+
+kcase "directory whose big files are committed and unchanged → allow" 0 "git add art"
+kcase "the same directory by absolute path → allow" 0 "git add $KEPT/art"
+kcase "directory whose big file is ignored → allow" 0 "git add ign"
+kcase "directory with a new big file → block" 2 "git add new"
+kcase "the same new file by absolute directory → block" 2 "git add $KEPT/new"
+kcase "ignored big file, but forced → block" 2 "git add -f ign"
+# `git ls-files` quotes a name like this one unless asked for NUL separators.
+mkdir -p "$KEPT/named"; cp "$REPO/big.bin" "$KEPT/named/그림.bin"
+kcase "new big file with a non-ASCII name → block" 2 "git add named"
+printf 'x' >> "$KEPT/art/inner/deep.blend"
+kcase "directory with a committed big file that changed → block" 2 "git add art"
+
 lcase "'git add' later in a compound command → block" 2 \
   '{"tool_name":"Bash","tool_input":{"command":"git status && git add big.bin && git commit -m x"}}'
 
