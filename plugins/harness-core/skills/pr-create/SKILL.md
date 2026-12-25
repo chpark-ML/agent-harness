@@ -5,7 +5,7 @@ description: "Use when the user wants the current work turned into a pull reques
 
 # pr-create
 
-Runs the installed workflow's R1–R4 end to end. Claude Code reads `.claude/rules/harness/workflow.md`; Codex's `AGENTS.md` names its installed rules location for `workflow.md`. Use the active host's file and command tools. **Scope ends at PR open** — merging is the user's. The post-merge harness retro (R3.1) is a separate trigger.
+Runs the installed workflow's R1–R4 end to end. The rules are in the harness block of `AGENTS.md`, which also names their installed location, or in `.claude/rules/harness/workflow.md`. Use the active host's file and command tools. **Scope ends at PR open** — merging is the user's. The post-merge harness retro (R3.1) is a separate trigger.
 
 ## Step 0 — Is this a PR unit at all?
 

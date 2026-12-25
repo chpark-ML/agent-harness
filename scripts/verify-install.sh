@@ -420,6 +420,76 @@ check_rc "nothing left under .claude except the settings snapshot" \
   "$([ -z "$(find "$C2/.claude" -type f ! -name 'settings.json.bak-*' 2>/dev/null)" ] && echo 0 || echo 1)" \
   "left: $(find "$C2/.claude" -type f ! -name 'settings.json.bak-*' 2>/dev/null | tr '\n' ' ')"
 
+# --- 7a. one AGENTS.md for every tool -----------------------------------------
+# A project whose CLAUDE.md imports AGENTS.md already loads the rules that
+# harness-codex put there. A second copy under .claude/rules would load again at
+# the first file read; dropping a rule that is not there would lose it.
+section "shared AGENTS.md"
+
+run_codex() { ( cd "$1" && shift && "$BASH_BIN" "$HARNESS/plugins/harness-core/bin/harness-codex" "$@" ); }
+# An empty config directory: the real one would price every plugin on this machine.
+mkdir -p "$WORK/nohome"
+shared_doctor() { ( cd "$1" && env HOME="$WORK/nohome" CLAUDE_CONFIG_DIR="$WORK/nohome" "$BASH_BIN" "$HCTL" doctor 2>&1 ); }
+new_shared() { # <dir> <CLAUDE.md text, empty for no file>
+  new_consumer "$1" bare
+  printf '# Project\n\nProject rule.\n' > "$1/AGENTS.md"
+  [ -z "$2" ] || printf '%s\n' "$2" > "$1/CLAUDE.md"
+}
+R=.claude/rules/harness
+
+S="$WORK/shared"
+new_shared "$S" '@AGENTS.md'
+run_install "$S" --with dev >/dev/null 2>&1
+check_rc "an import without the harness block still gets the rule files" "$([ -f "$S/$R/workflow.md" ]; echo $?)"
+run_codex "$S" init --source "$HARNESS" >/dev/null 2>&1
+cp "$S/AGENTS.md" "$WORK/shared-agents.md"
+sdoc="$(shared_doctor "$S")"
+check_rc "doctor notes rules that load twice" \
+  "$(printf '%s' "$sdoc" | grep -q 'load twice' && echo 0 || echo 1)" "$(printf '%s' "$sdoc" | grep -A4 'install state')"
+sout="$(run_install "$S" --with dev,research 2>&1)"; rc=$?
+check_rc "init succeeds over a shared AGENTS.md" "$rc" "$(printf '%s' "$sout" | tail -3)"
+check_rc "rules already in AGENTS.md lose their second copy" \
+  "$([ ! -e "$S/$R/workflow.md" ] && [ ! -e "$S/$R/dev/review.md" ]; echo $?)" "$(find "$S/.claude" -name '*.md')"
+check_rc "a rule AGENTS.md does not carry is still installed" "$([ -f "$S/$R/research/notes.md" ]; echo $?)"
+check_eq "CLAUDE.md stays the one import line" '@AGENTS.md' "$(cat "$S/CLAUDE.md")"
+check_eq "the receipt records only the installed rule" "$R/research/notes.md" "$(jq -r '.files.managed[]' "$S/.claude/harness-manifest.json")"
+h1="$(tree_hash "$S")"; run_install "$S" --with dev,research >/dev/null 2>&1
+check_rc "a second init changes nothing" "$([ "$h1" = "$(tree_hash "$S")" ]; echo $?)"
+sdoc="$(shared_doctor "$S")"
+check_rc "doctor reports the single copy" \
+  "$(printf '%s' "$sdoc" | grep -q 'ok    workflow rules reach Claude through AGENTS.md' && echo 0 || echo 1)" "$(printf '%s' "$sdoc" | grep -A4 'install state')"
+run_codex "$S" uninstall >/dev/null 2>&1
+shared_doctor "$S" > "$WORK/sdoc"; rc=$?
+check_rc "doctor fails when the block is gone and no copy replaced it" \
+  "$([ "$rc" -ne 0 ] && grep -q 'no workflow rules reach Claude' "$WORK/sdoc"; echo $?)" "$(grep -A4 'install state' "$WORK/sdoc")"
+run_install "$S" >/dev/null 2>&1
+check_rc "init then restores the rule files" "$([ -f "$S/$R/workflow.md" ] && [ -f "$S/$R/dev/review.md" ]; echo $?)"
+
+for shape in fresh symlink plain fenced; do
+  P="$WORK/shared-$shape"
+  case "$shape" in
+    plain)  new_shared "$P" '# Claude only' ;;
+    fenced) new_shared "$P" "$(printf '```\n@AGENTS.md\n```')" ;;
+    *)      new_shared "$P" '' ;;
+  esac
+  [ "$shape" != symlink ] || ln -s AGENTS.md "$P/CLAUDE.md"
+  cp "$WORK/shared-agents.md" "$P/AGENTS.md"
+  run_install "$P" --with dev >/dev/null 2>&1
+done
+check_eq "without a CLAUDE.md, init writes the import instead of hiding AGENTS.md" '@AGENTS.md' "$(cat "$WORK/shared-fresh/CLAUDE.md")"
+check_rc "...and leaves the rules in AGENTS.md" "$([ ! -e "$WORK/shared-fresh/$R" ]; echo $?)"
+check_rc "a CLAUDE.md that is a link to AGENTS.md counts as shared" "$([ ! -e "$WORK/shared-symlink/$R" ]; echo $?)"
+check_rc "a CLAUDE.md without the import keeps its own rule files" "$([ -f "$WORK/shared-plain/$R/workflow.md" ]; echo $?)"
+check_rc "an import inside a code fence is not an import" "$([ -f "$WORK/shared-fenced/$R/workflow.md" ]; echo $?)"
+
+# Claude also reads .claude/rules from the directories above a project.
+mkdir -p "$WORK/folder/$R"; cp "$HARNESS/plugins/harness-core/declarative/rules/core/workflow.md" "$WORK/folder/$R/"
+new_consumer "$WORK/folder/repo" bare
+run_install "$WORK/folder/repo" >/dev/null 2>&1
+sdoc="$(shared_doctor "$WORK/folder/repo")"
+check_rc "doctor names a second install in a parent directory" \
+  "$(printf '%s' "$sdoc" | grep -q "$WORK/folder/$R" && echo 0 || echo 1)" "$(printf '%s' "$sdoc" | grep -A4 'install state')"
+
 # --- 7b. user-level install ---------------------------------------------------
 # CLAUDE_CONFIG_DIR redirects the whole thing into a scratch directory, so this
 # never touches the real ~/.claude — which is also the only reason this test is

@@ -195,6 +195,9 @@ if [ "$CMD" = uninstall ]; then
   AGENTS_CHANGED=1
   TRANSACTION=0
   say 'Removed Codex harness; consumer instructions, settings and unrelated skills retained.'
+  if [ "$SCOPE" = project ] && [ -f .claude/harness-manifest.json ] && [ ! -f .claude/rules/harness/workflow.md ]; then
+    say 'Claude read its workflow rules from that block; to keep them, run: harnessctl init'
+  fi
   exit 0
 fi
 
@@ -240,11 +243,14 @@ for exe in harness-codex harness-check-claims harness-check-provenance; do
 done
 [ -z "$(find "$STAGE" -type l -print)" ] || die 'source payload contains symlinks; no files installed'
 
+# One ledger per project: whichever file already exists serves every tool.
+LEDGER=.agents/harness-gaps.md
+if [ "$SCOPE" = project ] && [ -f .claude/harness-gaps.md ] && [ ! -f "$LEDGER" ]; then LEDGER=.claude/harness-gaps.md; fi
 render_rule() {
   awk 'NR==1 && $0=="---"{front=1;next} front && $0=="---"{front=0;next} !front{print}' "$1" \
-    | raw_jq -jRs --arg root "$ROOT_LABEL" '
+    | raw_jq -jRs --arg root "$ROOT_LABEL" --arg ledger "$LEDGER" '
       split("CLAUDE.md") | join("AGENTS.md") |
-      split(".claude/harness-gaps.md") | join(".agents/harness-gaps.md") |
+      split(".claude/harness-gaps.md") | join($ledger) |
       split(".claude/rules/harness/") | join($root+"/rules/")'
 }
 inline_rule() {
@@ -257,11 +263,15 @@ for profile in $PROFILES; do
   mkdir -p "$STAGE/rules/$profile"
   render_rule "$SOURCE/plugins/harness-core/declarative/rules/$profile/$rule.md" > "$STAGE/rules/$profile/$rule.md"
 done
+# The template's text without its title and comments. An empty result means the
+# template changed shape, and a block without principles must not install quietly.
+awk 'NR==1{next} comment{if(/-->/)comment=0;next} /^<!--/{if(body)exit; if(!/-->/)comment=1; next} NF{body=1} body{print}' \
+  "$SOURCE/plugins/harness-core/declarative/CLAUDE.md" > "$WORK/principles"
+grep -q '^## ' "$WORK/principles" || die 'no shared principles found in the CLAUDE.md template; no files installed'
 {
-  printf '\n\n%s\n# Agent harness — Codex\n\n' "$BEGIN"
+  printf '\n\n%s\n# Agent harness\n\n' "$BEGIN"
   printf 'Invoke only discovered skills by their names. Read only the relevant skill. Use the host implementation workflow when Superpowers is unavailable; do not invent absent skills or tool calls.\n\n'
   printf 'Installed rules: `%s/rules/`. Bundled helpers: `%s/payload/plugins/harness-core/bin/`; resolve harness executables here when they are not on PATH. Relative paths start at this repository root. Host permissions and approvals remain authoritative; these instructions do not install Claude hooks or permission settings.\n\n' "$ROOT_LABEL" "$ROOT_LABEL"
-  awk '/^\*\*Language:\*\*/{body=1} /^<!--/{exit} body{print}' "$SOURCE/plugins/harness-core/declarative/CLAUDE.md" > "$WORK/principles"
   render_rule "$WORK/principles"
   printf '\n'
   inline_rule "$STAGE/rules/workflow.md"

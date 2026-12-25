@@ -58,6 +58,11 @@ cmp -s "$PROJ/.agents/skills/engineering/references/delivery.md" "$SOURCE_ROOT/p
 expect 'references survive outside the source tree' 0 "$?"
 check_file "$PROJ/.agents/skills/engineering/../../NOTICE.md" 'relative third-party notice resolves'
 check_file "$ROOT/rules/dev/review.md" 'installs the shared development checklist'
+BLOCK="$(cat "$PROJ/AGENTS.md")"
+expect_match 'the block carries the first shared principle' "$BLOCK" '## 1. Think Before Coding'
+expect_match 'the block carries the last shared principle' "$BLOCK" '## 6. Report What Changed'
+expect_absent 'the template comments stay out of the block' "$BLOCK" 'installer copies this file'
+expect_match 'a project without a ledger gets the Codex one' "$BLOCK" '`.agents/harness-gaps.md`'
 expect_match 'default instructions include the pstack implementation checkpoints' "$(cat "$PROJ/AGENTS.md")" 'test that premise'
 expect_match 'Codex instructions resolve the runtime rule location' "$(cat "$PROJ/AGENTS.md")" '.agents/agent-harness/rules/'
 expect_absent 'native permission config is unchanged' "$(cat "$PROJ/.codex/config.toml")" 'agent-harness'
@@ -97,6 +102,28 @@ cmp -s "$PROJ/AGENTS.md" "$WORK/expected-agents"; expect 'uninstall preserves or
 check_file "$PROJ/.agents/skills/consumer-owned/SKILL.md" 'uninstall retains the consumer skill'
 invoke uninstall
 expect 'repeated uninstall is a no-op' 0 "$RC"
+
+# A project that already keeps a ledger for Claude keeps that one for every tool.
+printf 'gap\n' > "$PROJ/.claude/harness-gaps.md"
+printf '{}\n' > "$PROJ/.claude/harness-manifest.json"
+invoke init --source "$SOURCE_ROOT"
+expect_match 'an existing Claude ledger is named instead of a second one' "$(cat "$PROJ/AGENTS.md")" '`.claude/harness-gaps.md`'
+expect_absent 'no second ledger is named beside it' "$(cat "$PROJ/AGENTS.md")" '.agents/harness-gaps.md'
+printf 'gap\n' > "$PROJ/.agents/harness-gaps.md"
+invoke init --source "$SOURCE_ROOT"
+expect_match 'a ledger already kept for Codex stays the one' "$(cat "$PROJ/AGENTS.md")" '`.agents/harness-gaps.md`'
+rm "$PROJ/.agents/harness-gaps.md"
+invoke uninstall
+expect_match 'removal says how Claude gets its rules back' "$(cat "$WORK/out")" 'harnessctl init'
+rm "$PROJ/.claude/harness-gaps.md" "$PROJ/.claude/harness-manifest.json"
+
+# Fail instead of installing a block without principles (#115 did that silently).
+cp "$SOURCE_ROOT/plugins/harness-core/declarative/CLAUDE.md" "$WORK/template"
+printf '# CLAUDE.md\n\n<!-- only a comment -->\n' > "$SOURCE_ROOT/plugins/harness-core/declarative/CLAUDE.md"
+invoke init --source "$SOURCE_ROOT"
+if [ "$RC" -ne 0 ]; then _pass 'a template without principles is refused'; else _fail 'a template without principles is refused' ''; fi
+absent "$ROOT" 'that refusal creates no managed state'
+cp "$WORK/template" "$SOURCE_ROOT/plugins/harness-core/declarative/CLAUDE.md"
 
 mkdir -p "$PROJ/.agents/skills/engineering"
 printf 'existing engineering\n' > "$PROJ/.agents/skills/engineering/SKILL.md"
