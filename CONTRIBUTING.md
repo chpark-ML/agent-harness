@@ -1,6 +1,6 @@
 # Contributing
 
-Start with the [shared repository instructions](INTENT.md).
+Start with the [shared repository instructions](AGENTS.md).
 
 This repository is a Claude Code harness: guard hooks, conventions, and an installer that can be reversed. The conventions it ships apply to work on it too — read [`plugins/harness-core/declarative/CLAUDE.md`](plugins/harness-core/declarative/CLAUDE.md) before anything non-trivial.
 

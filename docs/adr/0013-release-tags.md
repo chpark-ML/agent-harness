@@ -45,8 +45,8 @@ The bump rule keys off **the declarative contract**, because that is the only si
 ## Consequences
 
 - The three *"no release tags are published yet"* notes in the README and `SECURITY.md` go away. The `--ref` examples use a tag instead of a commit SHA.
-- **The per-plugin version-bump obligation is unchanged** ([`INTENT.md`](../../INTENT.md) §2). A repository tag does not stand in for it — Claude Code decides its cache on the plugin version string, so bumping only the tag delivers nothing to a consumer. **The two layers turn independently.**
-- Tagging is not automated. A release is a judgement, and moving a judgement into CI is how the major/minor distinction above quietly collapses into patch. [§7](../../INTENT.md)'s resistance to over-design points the same way — a release pipeline after the second occurrence.
+- **The per-plugin version-bump obligation is unchanged** ([`AGENTS.md`](../../AGENTS.md) §2). A repository tag does not stand in for it — Claude Code decides its cache on the plugin version string, so bumping only the tag delivers nothing to a consumer. **The two layers turn independently.**
+- Tagging is not automated. A release is a judgement, and moving a judgement into CI is how the major/minor distinction above quietly collapses into patch. [§7](../../AGENTS.md)'s resistance to over-design points the same way — a release pipeline after the second occurrence.
 
 ## Alternatives considered
 
