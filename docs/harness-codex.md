@@ -26,6 +26,16 @@ Run the same bootstrap again to update. For Codex-only installation, a downloade
 
 Start a new Codex session after installation. Skills remain selective: Codex discovers their descriptions and reads a body when needed. Superpowers remains the implementation owner when available; otherwise the skills use the host's existing workflow. Browser review and rendering require an available host adapter or renderer.
 
+## One copy for every tool
+
+Claude Code reads `AGENTS.md` when the project's `CLAUDE.md` imports it with a line `@AGENTS.md`, or is a link to it. In such a project the block serves every tool, and `harnessctl init` leaves out each rule file the block already carries, along with any copy it installed earlier. Rules of a profile the block does not carry are still written to `.claude/rules/harness/`.
+
+`--agent both` installs in the right order. By hand, run `harness-codex init` and then `harnessctl init`. A project without a `CLAUDE.md` gets one holding only the import. A `CLAUDE.md` of your own without that line is left alone, and Claude keeps its own rule files; to share, move its text into `AGENTS.md` and leave the import.
+
+The block names one ledger for harness gaps: the file the project already has, `.agents/harness-gaps.md` first and then `.claude/harness-gaps.md`, or the former when there is none.
+
+After removing the Codex half, run `harnessctl init` again so Claude gets its rule files back; `harnessctl doctor` fails until then. `doctor` also reports rules that load twice, including from an install in a parent directory. [ADR-0018](adr/0018-shared-agents-md.md) has the reasons.
+
 ## Scope and ownership
 
 | Scope | Instructions | Payload and receipt | Skill discovery |

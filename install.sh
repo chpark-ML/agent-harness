@@ -407,6 +407,12 @@ if [ -z "$HCTL" ]; then
 fi
 [ -n "$HCTL" ] && [ -f "$HCTL" ] || die "harnessctl not found. Start a new Claude Code session and run 'harnessctl init --scope $SCOPE' yourself."
 
+# ---- 3b. Codex half -----------------------------------------------------------
+# Before harnessctl, which leaves out the rules it finds in an AGENTS.md Claude
+# reads. A failure is reported at the end, so the Claude half still completes.
+CODEX_FAILED=0
+if [ "$AGENT_TARGET" = both ]; then install_codex || CODEX_FAILED=1; fi
+
 # ---- 4. declarative half ------------------------------------------------------
 say "harnessctl init (scope: $SCOPE${WITH:+, modules: $WITH})"
 bash "$HCTL" init --scope "$SCOPE" ${WITH:+--with "$WITH"} 2>&1 | sed 's/^/    /' \
@@ -555,10 +561,7 @@ if [ -n "$DEP_FAILED" ]; then
   exit 1
 fi
 
-if [ "$AGENT_TARGET" = both ]; then
-  [ "$rc" -eq 0 ] || die "Claude doctor failed; stopping before Codex installation"
-  install_codex || die "Claude is installed; Codex installation needs the correction named above"
-fi
+[ "$CODEX_FAILED" -eq 0 ] || die "Claude is installed; Codex installation needs the correction named above"
 
 cat <<EOF
 

@@ -14,7 +14,8 @@
 #   terminalProgressBarEnabled
 #   CLAUDE.md                    a plugin-root CLAUDE.md is not loaded as context
 #   .claude/rules/**             rules are not a plugin component, and are read
-#                                from a project only
+#                                from a project only. Left out when CLAUDE.md
+#                                imports an AGENTS.md that already has them
 #   consumer-owned config        plugin files live in a cache that updates replace
 #
 # settings.json is parsed and re-serialised, never replaced, so keys already
@@ -131,6 +132,23 @@ else
   CONFIG_DIR="$TARGET/.claude"
   GITIGNORE="$TARGET/.gitignore"
 fi
+
+# Claude loads a project's AGENTS.md through CLAUDE.md: an `@AGENTS.md` line, or
+# a link to the file. A rule harness-codex has put there then reaches every tool
+# from one place, and a copy under .claude/rules/ would load a second time.
+IMPORT_ONLY="$PAYLOAD/templates/CLAUDE.import.md"
+AGENTS_RULES=""
+if [ "$SCOPE" = project ] && [ -f "$TARGET/AGENTS.md" ]; then
+  AGENTS_RULES="$(tr -d '\r' < "$TARGET/AGENTS.md" \
+    | sed -n '/^<!-- agent-harness:codex:start -->$/,/^<!-- agent-harness:codex:end -->$/p')"
+  if [ -e "$CLAUDE_MD" ] && ! [ "$CLAUDE_MD" -ef "$TARGET/AGENTS.md" ] \
+     && ! tr -d '\r' < "$CLAUDE_MD" | awk '/^(```|~~~)/{fence=!fence} !fence && /^@(\.\/)?AGENTS\.md[ \t]*$/{found=1} END{exit !found}'; then
+    AGENTS_RULES=""
+  fi
+fi
+in_agents() { # <payload rule> — is this rule's title in the block Claude loads?
+  [ -n "$AGENTS_RULES" ] && printf '%s\n' "$AGENTS_RULES" | grep -qxF "$(grep -m1 '^# ' "$1" | tr -d '\r')"
+}
 
 # The plugin half lives under the Claude config directory regardless of which
 # scope harnessctl was asked about, and the shims live wherever install.sh put
@@ -259,6 +277,21 @@ if [ "$CMD" = doctor ]; then
       say "  --    file check skipped (manifest unreadable)"
     elif [ -z "$missing" ]; then ok "every file the manifest records exists"
     else bad "missing files" "$missing"; fi
+    if [ "$SCOPE" = project ]; then
+      rule=.claude/rules/harness/workflow.md
+      if in_agents "$PAYLOAD/rules/core/workflow.md"; then
+        if [ -f "$TARGET/$rule" ]; then
+          say "  --    the workflow rules load twice, from AGENTS.md and $rule — run harnessctl init to keep the first"
+        else ok "workflow rules reach Claude through AGENTS.md"; fi
+      elif [ ! -f "$TARGET/$rule" ] && ! jq -e --arg r "$rule" '.files.managed | index($r)' "$MANIFEST" >/dev/null 2>&1; then
+        bad "no workflow rules reach Claude" "AGENTS.md no longer carries them — run harnessctl init"
+      fi
+      d="$(dirname "$TARGET")"
+      while [ "$d" != / ] && [ "$d" != . ]; do
+        [ ! -f "$d/$rule" ] || say "  --    $d/.claude/rules/harness loads here too — uninstall one of the two installs"
+        d="$(dirname "$d")"
+      done
+    fi
   else
     say "  --    harnessctl init has not run (no manifest)"
   fi
@@ -471,7 +504,13 @@ add() { PLAN_MANAGED="${PLAN_MANAGED}$1	$2
 addt() { PLAN_TEMPLATE="${PLAN_TEMPLATE}$1	$2
 "; }
 
-addt "$PAYLOAD/CLAUDE.md" "CLAUDE.md"
+PLAN_SHARED=""
+plan_rule() { # <payload rule> <path under rules/harness>
+  if in_agents "$1"; then PLAN_SHARED="$PLAN_SHARED $2"; else add "$1" ".claude/rules/harness/$2"; fi
+}
+
+# A full CLAUDE.md beside AGENTS.md would keep Claude from reading AGENTS.md.
+if [ -n "$AGENTS_RULES" ]; then addt "$IMPORT_ONLY" "CLAUDE.md"; else addt "$PAYLOAD/CLAUDE.md" "CLAUDE.md"; fi
 if [ "$SCOPE" = user ]; then
   addt "$PAYLOAD/templates/protected-paths.txt" "protected-paths.txt"
   addt "$PAYLOAD/templates/allowed-paths.txt"   "allowed-paths.txt"
@@ -481,11 +520,11 @@ else
   addt "$PAYLOAD/templates/protected-paths.txt" ".claude/protected-paths.txt"
   addt "$PAYLOAD/templates/allowed-paths.txt"   ".claude/allowed-paths.txt"
   addt "$PAYLOAD/templates/gh-account.txt"      ".claude/gh-account.txt"
-  add "$PAYLOAD/rules/core/workflow.md" ".claude/rules/harness/workflow.md"
+  plan_rule "$PAYLOAD/rules/core/workflow.md" "workflow.md"
   for m in $MODULES; do
     for src in "$PAYLOAD/rules/$m"/*.md; do
       [ -f "$src" ] || continue
-      add "$src" ".claude/rules/harness/$m/$(basename "$src")"
+      plan_rule "$src" "$m/$(basename "$src")"
     done
   done
 fi
@@ -737,6 +776,7 @@ done <<EOF
 $PLAN_TEMPLATE
 EOF
 [ -n "$PLAN_SKIPPED" ] && { say ""; say "excluded in this scope: $PLAN_SKIPPED"; }
+[ -n "$PLAN_SHARED" ] && { say ""; say "rules read from AGENTS.md, not copied:$PLAN_SHARED"; }
 
 if [ -n "$OWNED" ]; then
   stale="$(printf '%s\n' "$OWNED" | grep -v '^$' | LC_ALL=C sort \

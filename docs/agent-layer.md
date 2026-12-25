@@ -75,7 +75,7 @@ Nine categories. **The adoption order is the axis of progress** — guardrails �
 
 | Phase | Category | Location | Now |
 |---|---|---|---|
-| **0** | Conventions | `CLAUDE.md`, `.claude/rules/harness/**`; compiled `AGENTS.md` for Codex | ✅ core 1 + dev 1 + research 1 |
+| **0** | Conventions | `CLAUDE.md`, `.claude/rules/harness/**`; compiled `AGENTS.md` for Codex, and for Claude where `CLAUDE.md` imports it ([ADR-0018](adr/0018-shared-agents-md.md)) | ✅ core 1 + dev 1 + research 1 |
 | **0** | Output styles | `plugins/*/output-styles/*.md`, selected by the `outputStyle` scalar | ✅ core 1 ([`Report`](output-styles.md)) — the only layer that reaches the *system prompt* |
 | **0** | Permissions | `settings.json` (merged from a fragment) | ✅ allow 47 / ask 0 / deny 4 ([ADR-0012](adr/0012-test-runners-in-allow.md), [ADR-0017](adr/0017-no-unconditional-stops.md)) |
 | **1** | Hooks | `plugins/harness-core/hooks/` — registered by `hooks.json` | ✅ 7 (5 blocking, 2 informational) |
@@ -312,7 +312,7 @@ Line endings are part of this: [`.gitattributes`](../.gitattributes) pins `eol=l
 | Syntax | `make syntax` — parses every shipped script with `bash -n` |
 | Conventions and skills | Human review plus [`harness-reviewer`](../.claude/agents/harness-reviewer.md)'s structural audit |
 
-**Now**: 7 hook verifiers / 295 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 238 assertions, context-budget gate 22, inventory figures 35 + selftest 7, frontmatter 18 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 96 and bootstrap 33, document references 106 files + 23 own cases, documented commands 70 + 19, context-budget ceiling 1 — a total of 1173. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
+**Now**: 7 hook verifiers / 295 cases, session-log renderer 46, claim checker 50, block provenance checker 29, harnessctl round trip + install.sh and uninstall.sh 255 assertions, context-budget gate 22, inventory figures 35 + selftest 7, frontmatter 18 + selftest 7, version bump selftest 19, plugin manifests 13, benchmark health 19, decision-log helper 27, Codex installer 106 and bootstrap 34, document references 108 files + 23 own cases, documented commands 70 + 19, context-budget ceiling 1 — a total of 1203. That number is itself checked by `make verify-all` (`verify-check-total.sh`) — the total has to wrap `verify` and read its output, so it does not count itself. `make verify` runs everything, and CI executes it as four jobs: ubuntu (bash 5), macOS (`/bin/bash` 3.2), manifests, and a pull-request-only version-bump range check.
 
 **The document-reference checker earned its place on its first run.** The bodies of `pr-review` and `research-notes` gave the checklist's location as `rules/harness/…` — while `pr-create` writes the same location as `.claude/rules/harness/…`. A path that does not resolve from the project root, inside a skill body where nobody was looking. The second ledger occurrence that caused this checker to exist was exactly that kind.
 
@@ -407,7 +407,7 @@ Boundary cases earn the most of the three kinds. A verifier with only block case
 | **Skill routing** | Does work reach the skill we said it would? | **59/60** | Descriptive. The 6/6 negatives confirmed across three runs each |
 | **Deck number traceability** | Does the filter have holes? | 41 flagged of 143 tokens in the frozen corpus, **0 new unclassified shapes** | Deterministic |
 | **LSP** | Does it improve tokens or accuracy? | accuracy 3/3 against 3/3, tokens −6.3% | **Inconclusive** — this design can only resolve effects above 61% |
-| **Installer** | Does uninstall restore the original? | 238 assertions | An invariant, not an A/B subject |
+| **Installer** | Does uninstall restore the original? | 255 assertions | An invariant, not an A/B subject |
 
 **The Claude benchmark session measurements above came from `model=opus` and `effort=high`** (change them with `BENCH_MODEL` and `BENCH_EFFORT`). The first version did not pass these through and inherited the caller's `settings.json`, and which configuration produced a number was recorded nowhere — no comparison with another machine's figures was possible, and a reader had no way to know. The benches now print it at the start.
 
@@ -423,7 +423,7 @@ A separate actual Codex session in an owned project loaded the engineering skill
 
 The corrected combined project bootstrap was also executed through the actual Claude CLI and Codex installer at core 1.27.1. Copied shared skill files matched the canonical source and removal restored the original consumer instructions. Discriminator fixtures prove that a different local checkout cannot override the source selected by Claude and that custom profile selections refresh shared core too. The installed PR skill's ledger lookup was executed against both host paths, a nearer Codex ledger and a missing-ledger control.
 
-The default Codex instruction block measures **8,155 UTF-8 bytes**; names and descriptions reported by the native loader for the default shared skills total **4,005 bytes**. Byte/4 estimates are about **2,039** and **1,002** tokens respectively. This is a component estimate, excluding paths, loader wrappers, host tools, existing instructions and selectively read bodies; it is not a whole-session cost or the Claude cost table. Claude benchmark scores remain Claude scores; this is a bounded delivery/body execution, with no Codex quality A/B or claim of cross-provider review diversity.
+The default instruction block measures **6,946 UTF-8 bytes** (`core` 1.31.0; 8,155 before the #115 trim); names and descriptions reported by the native loader for the default shared skills total **4,005 bytes**. Byte/4 estimates are about **1,737** and **1,002** tokens respectively. This is a component estimate, excluding paths, loader wrappers, host tools, existing instructions and selectively read bodies; it is not a whole-session cost or the Claude cost table. Claude benchmark scores remain Claude scores; this is a bounded delivery/body execution, with no Codex quality A/B or claim of cross-provider review diversity.
 
 ### Guards (`make bench`)
 
@@ -706,7 +706,7 @@ This may have been worth more than the measurements. All ten **looked identical 
 
 - **The two PR-stage conventions.** Impossible locally for the two reasons above. A throwaway repository on a real forge would do it.
 - **The rest of `CLAUDE.md`'s principles.** The branch convention was measured, but whether "Simplicity First" actually makes code simpler is hard to write a grading criterion for. `skill-creator`'s grader subagent is the candidate for that seat — and `ponytail` (§3b) has already run this exact measurement, so the design is there to copy.
-- **The installer is not an A/B subject in principle.** "Uninstall restores the original" is an invariant, not a claim with a comparison group, and `scripts/verify-install.sh`'s 238 assertions pin it (particularly that `settings.json` is canonically identical after uninstall).
+- **The installer is not an A/B subject in principle.** "Uninstall restores the original" is an invariant, not a claim with a comparison group, and `scripts/verify-install.sh`'s 255 assertions pin it (particularly that `settings.json` is canonically identical after uninstall).
 - **The [`Report` output style](output-styles.md), on both of its claims.** It shipped measured on cost (298 tok, counted by `context-budget.sh` because `claude plugin details` does not see output styles) and unmeasured on effect. Two questions, and the instrument for both already exists — the offline reviewer built for the 2026-08-08 report-quality run, which scores real reports from a session transcript and costs nothing per turn. **Does the style change report quality?** A paired run, same corpus, style on and off. **Does it collide with `CLAUDE.md` §6?** The style governs length and the section governs content, which is why they were written not to overlap; whether brevity nonetheless eats the plain-meaning-first sentence §6 asks for is a different question from whether the two texts contradict. Until both are run, the style is a considered guess, and this row is the honest label on it.
 
 ## 5. Guide vs Guard
@@ -814,5 +814,5 @@ The two tiers are unchanged: **managed** (overwritten on reinstall — currently
 ├── Makefile · AGENTS.md · .claude/     # developing this repository itself
 ├── CLAUDE.md                           # imports AGENTS.md; Codex reads that file directly
 ├── .github/workflows/verify.yml        # ubuntu · macOS bash 3.2 · plugin/Codex loader · PR version bump
-└── docs/ (agent-layer.md · engineering-axes.md · harness-log.md · output-styles.md · adr/0001..0016 · hooks/*.md · superpowers/{specs,plans}/ — dated design records)
+└── docs/ (agent-layer.md · engineering-axes.md · harness-log.md · output-styles.md · adr/0001..0018 · hooks/*.md · superpowers/{specs,plans}/ — dated design records)
 ```
