@@ -363,11 +363,12 @@ if [ "$CMD" = doctor ]; then
   # 2026-08-13, two third-party installs pushed a session past the ceiling
   # while the gate printed green (harness-gaps.md, same date). So doctor,
   # which runs on the machine where the truth lives, reports the composite
-  # informationally and fails nothing. `claude plugin details` is the same
-  # instrument the SOT's cost table uses, so the numbers are comparable; the
-  # CLI is also what installed whatever the cache holds, so asking for it here
-  # asks for nothing the machine does not already have — still, degrade to a
-  # note rather than fail when it is absent.
+  # informationally and fails nothing. The CLI is what installed whatever the
+  # cache holds, so asking for it here asks for nothing the machine does not
+  # already have — still, degrade to a note rather than fail when it is absent.
+  # Its figures are NOT comparable with context-budget.sh: logged in, it read
+  # 1.4-3.3x what the same seven plugins added to a real request, and logged out
+  # it read low (2026-12-25), so the output says which way it errs.
   say ""
   say "always-on context (every enabled plugin — the CI ceiling gates only this harness's share):"
   if [ -f "$USER_SETTINGS" ] && jq empty "$USER_SETTINGS" 2>/dev/null; then
@@ -388,6 +389,7 @@ if [ "$CMD" = doctor ]; then
         say "  --    no enabled plugins recorded in $USER_SETTINGS"
       else
         say "        total ~$comp_total tok added to every session on this machine"
+        say "  --    these are claude plugin details estimates and read high when logged in — /context in a session shows what loads"
         # `claude plugin details` does not count output styles — they are absent
         # from its component inventory and from its Always-on figure. The total
         # above is therefore a floor, not a total, whenever a style is active,
@@ -401,6 +403,27 @@ if [ "$CMD" = doctor ]; then
     fi
   else
     say "  --    skipped — no readable settings.json at $USER_SETTINGS"
+  fi
+
+  # The settings we install leave force push and similar commands to auto mode's
+  # classifier (ADR-0017). From 2027-02-16 an older CLI, or a session without
+  # server-side review, asks or denies there instead of deciding, which stops an
+  # unattended run. The version is checkable from here; the server row is only
+  # visible in /status, so the message names it rather than claiming it.
+  # https://code.claude.com/docs/en/auto-mode-classifier-billing
+  auto_min=2.1.345
+  say ""
+  say "auto mode:"
+  cc_ver="$(claude --version 2>/dev/null | sed -n 's/^\([0-9][0-9.]*\).*/\1/p' | head -1)"
+  if [ -z "$cc_ver" ]; then
+    say "  --    skipped — no version from the claude CLI"
+  elif awk -v a="$cc_ver" -v b="$auto_min" 'BEGIN {
+         split(a, x, "."); split(b, y, ".")
+         for (i = 1; i <= 3; i++) if (x[i] + 0 != y[i] + 0) exit !(x[i] + 0 < y[i] + 0)
+         exit 1 }'; then
+    say "  --    Claude Code $cc_ver is older than $auto_min — from 2027-02-16 auto mode asks or denies where it now decides: run claude update"
+  else
+    ok "Claude Code $cc_ver (2027-02-16 needs $auto_min or newer, and 'Auto mode server: Enabled' in /status)"
   fi
 
   # The shims are written by install.sh, not by harnessctl, so uninstall does

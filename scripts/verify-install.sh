@@ -1331,6 +1331,32 @@ check_rc "without the claude CLI the composite section skips with a note" \
 check_rc "...and skipping is not a failure" \
   "$([ "$mrc" -eq 0 ] && echo 0 || echo 1)" "got exit $mrc"
 
+# --- 15a. doctor: auto mode after 2027-02-16 -----------------------------------
+# Older CLIs stop deciding in auto mode on that date and ask instead. The
+# boundary and a two-digit minor are the comparisons a string compare gets wrong.
+section "doctor: auto mode version"
+
+auto_doctor() {  # $1 = what `claude --version` prints
+  mkdir -p "$WORK/astub"
+  printf '#!/bin/sh\n[ "$1" = --version ] && echo "%s (Claude Code)"\nexit 0\n' "$1" > "$WORK/astub/claude"
+  chmod +x "$WORK/astub/claude"
+  ( cd "$C" && env PATH="$WORK/astub:$noclaude" HOME="$cfg3b" CLAUDE_CONFIG_DIR="$cfg3b" \
+      BIN_DIR="$cfg3b/nobin" "$BASH_BIN" "$HCTL" doctor --scope project 2>&1 )
+}
+aout="$(auto_doctor 2.1.344)"
+check_rc "a CLI below 2.1.345 is told to update" \
+  "$(printf '%s' "$aout" | grep -q 'Claude Code 2.1.344 is older than 2.1.345' && echo 0 || echo 1)" \
+  "got: $(printf '%s' "$aout" | grep -A1 'auto mode:' | tail -1)"
+for v in 2.1.345 2.10.0; do
+  aout="$(auto_doctor $v)"
+  check_rc "...$v is not" \
+    "$(printf '%s' "$aout" | grep -q "ok    Claude Code $v" && echo 0 || echo 1)" \
+    "got: $(printf '%s' "$aout" | grep -A1 'auto mode:' | tail -1)"
+done
+check_rc "without the claude CLI the auto mode check skips with a note" \
+  "$(printf '%s' "$mout" | grep -q 'skipped — no version from the claude CLI' && echo 0 || echo 1)" \
+  "got: $(printf '%s' "$mout" | grep -A1 'auto mode:' | tail -1)"
+
 # --- 15b. doctor: node for archify ---------------------------------------------
 # archify, a harness-dev dependency, runs its CLI with node and asks for >= 18.
 # Without it the skill loads and every diagram fails, and nothing in the plugin
