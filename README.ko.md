@@ -7,9 +7,9 @@
 
 <p align="center">
   <a href="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml"><img alt="verify" src="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml/badge.svg"></a>
-  <img alt="checks" src="https://img.shields.io/badge/checks-1167-blue">
+  <img alt="checks" src="https://img.shields.io/badge/checks-1174-blue">
   <img alt="guards" src="https://img.shields.io/badge/incidents%20stopped-33%2F35-success">
-  <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-6.0k%2F9k-informational">
+  <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-8.7k%2F9k-informational">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
 </p>
 
@@ -51,11 +51,11 @@
 | **규칙 파일** | `workflow.md` | `review.md` | `notes.md` | | | |
 | **실행파일** | `harnessctl` (설치·검증·제거)<br>`harness-log` ([세션 기록 → HTML](docs/harness-log.md)) | | | | | |
 | **외부 도구** | | | | [`slides-grab`](https://www.npmjs.com/package/slides-grab) (npm) | | 언어 서버 (LSP) |
-| **Claude Code 컨텍스트** | ~1,700 tok | **+2,240** | **+933** | **+373** | **+711** | **0** |
+| **Claude Code 컨텍스트** | ~1,847 tok | **+4,240** | **+1,135** | **+421** | **+1,076** | **0** |
 
 스킬과 의존성의 최신 목록은 [agent-layer §3](docs/agent-layer.md#3-categories-and-the-adoption-ladder)에서 관리한다.
 
-**Claude Code 컨텍스트.** 훅과 LSP는 상시 토큰을 더하지 않는다. 격리된 설정의 완전한 설치에서 프로젝트 스코프 기본 `core,dev`는 **~3,940 tok / 세션**, 프로젝트 스코프 전 프로파일은 **~5,957 tok / 세션**으로 측정했다(macOS, Claude Code 2.1.332, 2026-11-30). user 스코프는 각각 ~2,572과 ~4,047였다. 선언형 파일은 바이트/4로 추정하고, 플러그인은 CLI의 비용을 읽으므로 환경에 따라 달라진다. **게이트는 9,000 상한이며**, CI가 완전한 설치에서 강제한다.
+**Claude Code 컨텍스트.** 프로젝트 스코프 기본 `core,dev`는 **~6,087 tok / 세션**, 프로젝트 스코프 전 프로파일은 **~8,719 tok / 세션** 이다(2026-12-25). user 스코프는 각각 ~4,558과 ~6,595이다. 소스 바이트에서 추정하며, 나누는 값은 실제 요청의 토큰 수로 맞췄다. 이전 릴리스가 적은 ~5,957은 우리 스킬 설명 비용을 절반가량 빠뜨리고 Superpowers가 세션 시작 때 넣는 본문(~1,276)을 세지 않은 값이다. LSP는 상시 토큰을 더하지 않는다. **게이트는 9,000 상한이며**, CI가 완전한 설치에서 강제한다.
 
 `make context-budget` 이 소스에서 직접 세고, `make verify` 가 천장(9,000)을 넘으면 실패한다. **이 표를 손으로 고치지 말 것** — 이전 판은 스킬만 세어 `~2.2k` 라고 적었고 3.6배 틀렸다.
 
@@ -71,7 +71,7 @@
 | **규약** (글) | 글이 행동을 바꾸나 | 브랜치 규약 0/12 → **10 / 12** (*p* ≈ 0.00007) |
 | **스킬 라우팅** | 의도한 스킬로 가나 | **59 / 60** |
 | **LSP** | 토큰·정확도가 나아지나 | **결론 없음** — 이 표본으로는 61% 이상만 보인다 |
-| **설치기** | 제거하면 원래대로인가 | **정준 동일** — 234 assertion 이 단정 |
+| **설치기** | 제거하면 원래대로인가 | **정준 동일** — 238 assertion 이 단정 |
 
 기대하면 **안 되는** 것도 적어 둔다. commit 제목 70자 제한은 재봤더니 하네스가 있으나 없으나 6/6 이라 **규칙에서 지웠고**, LSP 는 효과가 있는지 아직 모른다. 무엇을 못 쟀는지도 [적어 두었다](#아직-못-잰-것).
 
@@ -462,8 +462,8 @@ make verify BASH=/bin/bash      # macOS bash 3.2 바닥 — 머지 전 필수
 |---|---|
 | 훅 7종 동작 | **295** |
 | 세션 로그 렌더러 (`verify-harness-log`) | **46** |
-| 설치기 왕복 | **234** assertion |
-| context 예산 게이트 (`verify-context-budget`) | **19** |
+| 설치기 왕복 | **238** assertion |
+| context 예산 게이트 (`verify-context-budget`) | **22** |
 | 인벤토리 수치 (`verify-inventory`) | **35** + selftest **7** |
 | 발표 수치 검사기 | **50** |
 | 블록 근거 검사기 (`verify-check-provenance`) | **29** |
@@ -476,7 +476,7 @@ make verify BASH=/bin/bash      # macOS bash 3.2 바닥 — 머지 전 필수
 | 문서 내부 참조 (`verify-doc-refs`) | **107** 파일 + 자체 **23** |
 | 문서가 시키는 명령의 실재 (`verify-doc-commands`) | **70** + selftest **19** |
 | 컨텍스트 예산 천장 (`context-budget`) | **1** |
-| **합계** | **1167** |
+| **합계** | **1174** |
 
 케이스는 세 종류를 다 담는다 — **no-op**(끼어들면 안 되는 입력) · **block** · **boundary**(막을 것과 닮았지만 통과해야 하는 것). 세 번째가 실제로 값을 한다. 검증 없이 머지된 가드는 가드가 아니라 장식이다.
 

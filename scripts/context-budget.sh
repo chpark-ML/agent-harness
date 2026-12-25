@@ -2,21 +2,24 @@
 # context-budget.sh — what the harness costs every session, all of it.
 #
 # docs/agent-layer.md §4 carried a cost table that counted plugin skills and
-# nothing else. The declarative half — CLAUDE.md and rules/, which harnessctl
-# installs and which load on every session — was in no table at all. Measured,
-# it is 5.8k tok against the 2.2k the doc claimed, and rules/core/workflow.md
-# alone (~1.7k) nearly equals every skill we ship. Volume decisions were being
-# made against a baseline that was wrong by 3.6x.
+# nothing else, then one that asked `claude plugin details` for the plugin half.
+# Both were wrong. `details` prices the same plugin differently by login state:
+# on one machine with one CLI (2.1.358) harness-core read 159 tok logged out and
+# 897 logged in, while a real request grew by 328. CI is logged out, so the gate
+# saw about half of what our Korean-trigger descriptions cost. This reads bytes
+# from the sources instead, so every machine gets the same number for one tree.
 #
-# The plugin numbers were stale too: the doc said core 390 / dev 351 / slides
-# 300 while `claude plugin details` reports 329 / 240 / 446. A hand-maintained
-# table drifts; this reads the sources.
+# Method — bytes, with two divisors calibrated on real requests (claude -p,
+# Opus 5.6, usage.input_tokens with and without each piece, 2026-12-25):
+#   prose        CLAUDE.md, rules, output style   bytes / 3
+#   listing      skill/command/agent descriptions bytes / 2.5
+#   session hook text a plugin injects at start   bytes / 2.5
+# Each piece landed within 16% of its real figure and the worst case within 2%.
+# Recalibrate with the method in docs/agent-layer.md §4 when the tokenizer or
+# the language mix changes.
 #
-# Method:
-#   declarative  bytes / BYTES_PER_TOK  (estimate — no tokenizer here)
-#   plugins      `claude plugin details` Always-on (its own number)
-# The estimate is coarse and biased by language mix. It is consistent, which is
-# what a budget gate needs; it is not a substitute for the real tokenizer.
+# Our own plugins are read from this TREE, so an unreleased change is priced
+# before it ships. Third-party dependencies are read from the plugin cache.
 #
 # Files are globbed, never listed. A hardcoded list is how a new rule file gets
 # added and silently costs nothing.
@@ -25,29 +28,17 @@
 #       exit 1 when the worst-case combination exceeds the ceiling
 #
 # --require-plugins turns the partial run into a failure. Without it, a machine
-# with no Claude CLI — or with the plugins simply not installed — reports every
-# plugin cost as 0 and the ceiling passes on the declarative half alone. That is
-# useful locally and worthless as a gate, and for a long time it WAS the gate:
-# CI ran the ceiling in two jobs that had no CLI, while the one job that
-# installed the CLI never ran this script. The published worst case drifted to
-# three different values in four documents and nothing noticed.
+# without the third-party plugins reports them as 0 and the ceiling passes on
+# our half alone. That is useful locally and worthless as a gate, and for a long
+# time it WAS the gate.
 #
 # It also compares the worst case against the number the documents publish —
-# but only ever WARNS. The published figure is not a property of this repository
-# alone: the same checkout measured 7,934 on a macOS workstation and 7,085 in CI
-# under the identical Claude Code version, because the estimator treats the
-# Korean trigger clauses in our skill descriptions differently. Our own plugins
-# nearly doubled; superpowers, which is English throughout, moved 18%.
-#
-# So an equality gate on that number would go red on someone else's release or
-# on a different runner rather than on a defect here, which is how a check earns
-# its way to being switched off. The CEILING is the gate: it is a bound, not an
-# equality, and it has to hold under either accounting.
+# but only ever WARNS: a third-party release moves the figure without a defect
+# here. The CEILING is the gate.
 
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PAYLOAD="$REPO/plugins/harness-core/declarative"
-BYTES_PER_TOK=4
 CEILING=0
 REQUIRE_PLUGINS=0
 
@@ -61,28 +52,32 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-est() { echo $(( $1 / BYTES_PER_TOK )); }
+est_prose() { echo $(( $1 / 3 )); }
+est_listing() { echo $(( $1 * 2 / 5 )); }
 bytes() { wc -c < "$1" | tr -d ' '; }
+# Claude Code drops block comments from CLAUDE.md before loading it.
+bytes_loaded() { awk '/^<!--/ { c = 1 } !c { print } /-->/ { c = 0 }' "$1" | wc -c | tr -d ' '; }
 
 # ---- declarative ------------------------------------------------------------
 # CLAUDE.md installs at both scopes. rules/ install at project scope only —
 # ~/.claude/rules is not read, so harnessctl skips it (see bin/harnessctl).
-CLAUDE_TOK=$(est "$(bytes "$PAYLOAD/CLAUDE.md")")
+CLAUDE_BYTES="$(bytes_loaded "$PAYLOAD/CLAUDE.md")"
+CLAUDE_TOK=$(est_prose "$CLAUDE_BYTES")
 CORE_RULE_TOK=0
 DEV_RULE_TOK=0
 RESEARCH_RULE_TOK=0
 
 echo "=== context budget ==="
-echo "declarative = bytes/$BYTES_PER_TOK (estimate) · plugins = claude plugin details"
+echo "estimate from bytes: prose / 3 · descriptions and session-start text / 2.5"
 echo
-echo "declarative — installed by harnessctl, loaded every session"
+echo "declarative — installed by harnessctl (rules load at the first file read)"
 printf "  %-38s %7s %10s  %s\n" "file" "bytes" "~tok" "scope"
-printf "  %-38s %7s %10s  %s\n" "CLAUDE.md" "$(bytes "$PAYLOAD/CLAUDE.md")" "$CLAUDE_TOK" "user + project"
+printf "  %-38s %7s %10s  %s\n" "CLAUDE.md" "$CLAUDE_BYTES" "$CLAUDE_TOK" "user + project"
 for f in "$PAYLOAD"/rules/*/*.md; do
   [ -f "$f" ] || continue
   mod="$(basename "$(dirname "$f")")"
   rel="rules/$mod/$(basename "$f")"
-  b="$(bytes "$f")"; t="$(est "$b")"
+  b="$(bytes "$f")"; t="$(est_prose "$b")"
   printf "  %-38s %7s %10s  %s\n" "$rel" "$b" "$t" "project only"
   case "$mod" in
     core)     CORE_RULE_TOK=$((CORE_RULE_TOK + t)) ;;
@@ -93,13 +88,8 @@ for f in "$PAYLOAD"/rules/*/*.md; do
 done
 
 # ---- output styles ----------------------------------------------------------
-# These live inside a plugin but `claude plugin details` does not see them: its
-# component inventory lists skills, agents, hooks, MCP and LSP servers, and its
-# Always-on figure is the sum of the skills alone. Verified on this tree —
-# harness-core reports the same ~tok with and without a style in the directory.
-# So a style shipped in the plugin half would be counted as zero, which is the
-# failure this script's own header names: a file that costs real tokens and
-# reports none. Measured here, by bytes, on the declarative side of the ledger.
+# These live inside a plugin but are prose loaded whole, so they are priced like
+# the declarative files rather than by their description.
 #
 # The MAXIMUM, not the sum. Claude Code holds exactly one output style active at
 # a time, so the worst case a consumer can be in is the largest single style,
@@ -126,72 +116,81 @@ if [ "$STYLE_ANY" -eq 1 ]; then
     [ -f "$f" ] || continue
     plug="$(basename "$(dirname "$(dirname "$f")")")"
     rel="output-styles/$(basename "$f")"
-    b="$(bytes "$f")"; t="$(est "$b")"
+    b="$(bytes "$f")"; t="$(est_prose "$b")"
     printf "  %-38s %7s %10s  %s\n" "$rel" "$b" "$t" "$plug"
     [ "$t" -gt "$STYLE_TOK" ] && STYLE_TOK="$t"
   done
 fi
 
 # ---- plugins ----------------------------------------------------------------
-# Additive, like verify-plugins: without the CLI the declarative half is still
-# reported and the gate still runs on what it can see, saying so.
-CLI=1
-command -v claude >/dev/null 2>&1 || CLI=0
-
 MISSING=""
-STALE=""
 
-# The newest installed version directory for a plugin, or empty.
-installed_version() {
+# The newest live cache directory for a third-party plugin, or empty.
+cached_dir() {
   local cfg="${CLAUDE_CONFIG_DIR:-$HOME/.claude}" d
   for d in "$cfg/plugins/cache"/*/"$1"/*/; do
-    [ -d "$d" ] || continue
-    printf '%s\n' "$(basename "$d")"
+    [ -d "$d" ] && [ ! -f "$d/.orphaned_at" ] && printf '%s\n' "$d"
   done | sort -V | tail -1
 }
 
-always_on() {
-  [ "$CLI" -eq 1 ] || { echo ""; return; }
-  claude plugin details "$1" 2>/dev/null \
-    | grep -E "Always-on:" | grep -oE "[0-9][0-9,]*" | head -1 | tr -d ,
+# Sets UNITS and LISTING: how many components a plugin lists and the bytes of
+# their descriptions. The four skill locations are the ones our dependencies
+# use: skills/, .claude/skills/ (ui-ux-pro-max) and a bare SKILL.md (archify).
+listing_of() { # <plugin dir>
+  local f n
+  UNITS=0; LISTING=0
+  for f in "$1"/skills/*/SKILL.md "$1"/.claude/skills/*/SKILL.md "$1"/SKILL.md \
+           "$1"/commands/*.md "$1"/agents/*.md; do
+    [ -f "$f" ] || continue
+    n="$(awk '
+      /^---[[:space:]]*$/ { if (++fence == 2) exit; next }
+      fence != 1 { next }
+      /^description:/ { on = 1; sub(/^description:[[:space:]]*/, ""); print; next }
+      /^[A-Za-z_-]+:/ { on = 0 }
+      on { print }' "$f" | wc -c | tr -d ' ')"
+    UNITS=$((UNITS + 1)); LISTING=$((LISTING + n))
+  done
 }
 
 echo
 echo "plugins — always-on"
-if [ "$CLI" -eq 0 ]; then
-  echo "  skip  claude CLI not on PATH — plugin half unmeasured, totals are declarative only"
-fi
+printf "  %-38s %7s %10s  %s\n" "plugin" "bytes" "~tok" "source"
 CORE_P=0; DEV_P=0; RESEARCH_P=0; SLIDES_P=0; FRONTEND_P=0
 for spec in \
-  "harness-core@agent-harness:CORE_P" \
-  "harness-dev@agent-harness:DEV_P" \
-  "superpowers@claude-plugins-official:DEV_P" \
-  "archify@agent-harness:DEV_P" \
-  "harness-research@agent-harness:RESEARCH_P" \
-  "harness-slides@agent-harness:SLIDES_P" \
-  "harness-frontend@agent-harness:FRONTEND_P" \
-  "ui-ux-pro-max@ui-ux-pro-max-skill:FRONTEND_P"
+  "harness-core:CORE_P" \
+  "harness-dev:DEV_P" \
+  "superpowers:DEV_P" \
+  "archify:DEV_P" \
+  "harness-research:RESEARCH_P" \
+  "harness-slides:SLIDES_P" \
+  "harness-frontend:FRONTEND_P" \
+  "ui-ux-pro-max:FRONTEND_P"
 do
   name="${spec%%:*}"; var="${spec##*:}"
-  v="$(always_on "$name")"
-  if [ -z "$v" ]; then
-    [ "$CLI" -eq 1 ] && printf "  %-38s %10s\n" "${name%%@*}" "not installed"
-    MISSING="$MISSING ${name%%@*}"
-    v=0
-  else
-    # Say which version was measured. A stale install reports a real number for
-    # the wrong tree, which reads exactly like a correct one.
-    short="${name%%@*}"
-    tree_v="$(jq -r '.version // empty' "$REPO/plugins/$short/.claude-plugin/plugin.json" 2>/dev/null)"
-    inst_v="$(installed_version "$short")"
-    note=""
-    if [ -n "$tree_v" ] && [ -n "$inst_v" ] && [ "$tree_v" != "$inst_v" ]; then
-      note="  installed $inst_v, tree $tree_v — measuring the OLD one"
-      STALE="$STALE $short"
+  dir="$REPO/plugins/$name"; src="tree"
+  if [ ! -d "$dir" ]; then
+    dir="$(cached_dir "$name")"; src="installed"
+    [ -n "$dir" ] && listing_of "$dir" || UNITS=0
+    # A dependency that lists nothing is a layout this script cannot read, not
+    # a free plugin.
+    if [ "$UNITS" -eq 0 ]; then
+      printf "  %-38s %7s %10s  %s\n" "$name" "-" "-" "not installed or unreadable"
+      MISSING="$MISSING $name"
+      continue
     fi
-    printf "  %-38s %10s%s\n" "$short" "$v" "$note"
+  else
+    listing_of "$dir"
   fi
+  v="$(est_listing "$LISTING")"
+  printf "  %-38s %7s %10s  %s\n" "$name" "$LISTING" "$v" "$src"
   eval "$var=\$(( \$$var + v ))"
+  # Superpowers' SessionStart hook injects this skill's whole file.
+  inject="$dir/skills/using-superpowers/SKILL.md"
+  if [ "$name" = superpowers ] && [ -f "$inject" ]; then
+    b="$(bytes "$inject")"; v="$(est_listing "$b")"
+    printf "  %-38s %7s %10s  %s\n" "superpowers (session-start text)" "$b" "$v" "$src"
+    eval "$var=\$(( \$$var + v ))"
+  fi
 done
 
 # ---- totals -----------------------------------------------------------------
@@ -220,21 +219,11 @@ echo "  worst case: $WORST tok"
 
 # ---- is this measurement complete? ------------------------------------------
 PARTIAL=0
-[ -n "$MISSING" ] && PARTIAL=1
-if [ "$PARTIAL" -eq 1 ]; then
+if [ -n "$MISSING" ]; then
+  PARTIAL=1
   echo
   echo "  PARTIAL — ceiling NOT enforced."
-  if [ "$CLI" -eq 0 ]; then
-    echo "        no claude CLI, so every plugin cost was counted as 0."
-  else
-    echo "        plugin cost unreadable (not installed?):$MISSING"
-  fi
-  echo "        totals above are the declarative half only."
-fi
-if [ -n "$STALE" ]; then
-  echo
-  echo "  STALE — measured an installed version older than this tree:$STALE"
-  echo "        run 'claude plugin update <name>@agent-harness' and measure again."
+  echo "        not in the plugin cache, counted as 0:$MISSING"
 fi
 
 # ---- does the published number still match? ---------------------------------
@@ -284,7 +273,7 @@ check_badge() { # <file>
 
 if [ "$PARTIAL" -eq 0 ]; then
   echo
-  echo "published worst case (informational — the estimator varies by environment)"
+  echo "published worst case (informational — a third-party release can move it)"
   check_badge "README.md"
   check_badge "README.ko.md"
   check_published "README.md"          'project scope with everything is \*\*~[0-9,]+ tok'
@@ -295,10 +284,8 @@ fi
 
 if [ "$REQUIRE_PLUGINS" -eq 1 ]; then
   [ "$PARTIAL" -eq 1 ] && { echo; echo "  --require-plugins: a partial measurement is not a gate."; exit 1; }
-  [ -n "$STALE" ]      && { echo; echo "  --require-plugins: refusing to gate on a stale install."; exit 1; }
-  # PUB_FAIL is deliberately NOT fatal — see the header. The published figure
-  # depends on the estimator, so a mismatch is news, not a defect.
-  [ "$PUB_FAIL" -eq 1 ] && echo "  (the published figure is environment-dependent — warning only)"
+  # PUB_FAIL is deliberately NOT fatal — see the header.
+  [ "$PUB_FAIL" -eq 1 ] && echo "  (a stale published figure is a warning, not a failure)"
 fi
 
 if [ "$CEILING" -gt 0 ]; then

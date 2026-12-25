@@ -141,8 +141,8 @@ Add `plugins/<plugin>/output-styles/<name>.md`. Two rules the verifiers enforce:
 | The scalar is written, and a consumer's own choice survives install and uninstall | `scripts/verify-install.sh` |
 
 `claude plugin details` does **not** list output styles and its `Always-on`
-figure does not include them, which is why `context-budget.sh` measures the file
-directly rather than trusting that number.
+figure does not include them. `context-budget.sh` prices the file from its bytes,
+as it does everything else.
 
 ## Related
 

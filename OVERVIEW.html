@@ -232,10 +232,10 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
     <section id="glance" aria-labelledby="glance-h">
       <h2 id="glance-h">한눈에 보기</h2>
       <div class="stats">
-        <div class="stat"><span class="num">1167</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
+        <div class="stat"><span class="num">1174</span><span class="lab">검증 케이스</span><span class="sub"><code>make verify-all</code>이 공개된 합계와 실제 실행 결과를 대조</span></div>
         <div class="stat"><span class="num">33/35</span><span class="lab">사고 차단</span><span class="sub">대가는 정상 작업 오탐 2/30</span></div>
         <div class="stat"><span class="num">59/60</span><span class="lab">스킬 라우팅</span><span class="sub">최초 스킬 5개 × 프롬프트 12개</span></div>
-        <div class="stat"><span class="num">~5,957</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. deep-research 포함</span></div>
+        <div class="stat"><span class="num">~8,719</span><span class="lab">상시 컨텍스트 최악 (tok)</span><span class="sub">천장 9,000, CI가 강제. 2026-12-25에 계산법 교체</span></div>
       </div>
       <p class="src">출처: README.md (배지, Verification) · docs/agent-layer.md §4, §4b</p>
 
@@ -300,7 +300,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
           <div class="svg-wrap">
             <svg viewBox="0 0 1080 456" role="img" aria-labelledby="pm-t pm-d">
               <title id="pm-t">agent-harness 플러그인과 의존성</title>
-              <desc id="pm-d">가운데 줄에 프로파일 플러그인 다섯 묶음이 있습니다. harness-dev 1.6.0, harness-research 1.1.0, harness-slides 1.7.1, harness-frontend 1.0.0, 언어 프로파일 일곱 개 1.0.0. 모두 아래의 harness-core 1.29.0에 의존합니다. 위 줄은 외부 의존입니다. harness-dev는 superpowers와 archify v3.0.1에, harness-frontend는 ui-ux-pro-max에, 언어 프로파일은 공식 LSP 플러그인에 의존합니다. harness-slides와 slides-grab 사이의 점선은 플러그인 의존성이 아니라 doctor가 PATH만 확인하는 npm 도구라는 뜻입니다.</desc>
+              <desc id="pm-d">가운데 줄에 프로파일 플러그인 다섯 묶음이 있습니다. harness-dev 1.7.0, harness-research 1.2.0, harness-slides 1.8.0, harness-frontend 1.0.0, 언어 프로파일 일곱 개 1.0.0. 모두 아래의 harness-core 1.30.0에 의존합니다. 위 줄은 외부 의존입니다. harness-dev는 superpowers와 archify v3.0.1에, harness-frontend는 ui-ux-pro-max에, 언어 프로파일은 공식 LSP 플러그인에 의존합니다. harness-slides와 slides-grab 사이의 점선은 플러그인 의존성이 아니라 doctor가 PATH만 확인하는 npm 도구라는 뜻입니다.</desc>
               <defs>
                 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
               </defs>
@@ -328,17 +328,17 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
 
               <rect class="node" x="20" y="160" width="200" height="86" rx="10"/>
               <text class="t" x="36" y="186">harness-dev</text>
-              <text class="s" x="36" y="207">1.6.0 · 역할</text>
+              <text class="s" x="36" y="207">1.7.0 · 역할</text>
               <text class="s" x="36" y="228">스킬 5 · rules/dev</text>
 
               <rect class="node new" x="230" y="160" width="200" height="86" rx="10"/>
               <text class="t" x="246" y="186">harness-research</text>
-              <text class="s" x="246" y="207">1.1.0 · 역할</text>
+              <text class="s" x="246" y="207">1.2.0 · 역할</text>
               <text class="s nw" x="246" y="228">스킬 2 + deep-research</text>
 
               <rect class="node" x="440" y="160" width="200" height="86" rx="10"/>
               <text class="t" x="456" y="186">harness-slides</text>
-              <text class="s" x="456" y="207">1.7.1 · 산출물</text>
+              <text class="s" x="456" y="207">1.8.0 · 산출물</text>
               <text class="s" x="456" y="228">스킬 2 · 렌더링 안 함</text>
 
               <rect class="node" x="650" y="160" width="200" height="86" rx="10"/>
@@ -352,7 +352,7 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
               <text class="s" x="876" y="228">파일 없음, manifest 1장</text>
 
               <rect class="node core" x="20" y="316" width="1040" height="124" rx="12"/>
-              <text class="t big" x="40" y="346">harness-core 1.29.0</text>
+              <text class="t big" x="40" y="346">harness-core 1.30.0</text>
               <text class="s" x="40" y="372">플러그인 캐시: 가드 훅 7 · 스킬 pr-create · 커맨드 /verify · 실행파일 5 · 출력 스타일 Report · 검증기</text>
               <text class="s" x="40" y="396">declarative/ → harnessctl init: 권한 · settings 스칼라 3 · CLAUDE.md · rules/{core,dev,research} · 템플릿</text>
               <text class="s" x="40" y="420">harness-codex: 같은 스킬 본문과 원칙·규칙을 Codex의 .agents/skills와 AGENTS.md로 전달</text>
@@ -380,10 +380,10 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; color: var(--mute
           <table class="tbl">
             <thead><tr><th>플러그인</th><th>버전</th><th>축</th><th>더하는 것</th><th>의존성</th><th class="n">상시 컨텍스트</th></tr></thead>
             <tbody>
-              <tr><td class="m">harness-core</td><td class="m">1.29.0</td><td>항상</td><td>훅 7, <code>pr-create</code>, <code>/verify</code>, 실행파일 5, <code>Report</code> 스타일, <code>CLAUDE.md</code>, <code>workflow.md</code>, 권한</td><td>—</td><td class="n">~1,700</td></tr>
-              <tr><td class="m">harness-dev</td><td class="m">1.6.0</td><td>역할</td><td>스킬 5, <code>review.md</code></td><td>core, <code>superpowers</code>, <code>archify</code></td><td class="n">+2,240</td></tr>
-              <tr class="new-row"><td class="m">harness-research</td><td class="m">1.1.0</td><td>역할</td><td>스킬 2 + <code>deep-research</code> <span class="tag new">#107에서 추가</span>, <code>notes.md</code></td><td>core</td><td class="n">+933</td></tr>
-              <tr><td class="m">harness-slides</td><td class="m">1.7.1</td><td>산출물</td><td>스킬 2. 렌더링은 <code>slides-grab</code>(npm)에 맡김</td><td>core</td><td class="n">+373</td></tr>
+              <tr><td class="m">harness-core</td><td class="m">1.30.0</td><td>항상</td><td>훅 7, <code>pr-create</code>, <code>/verify</code>, 실행파일 5, <code>Report</code> 스타일, <code>CLAUDE.md</code>, <code>workflow.md</code>, 권한</td><td>—</td><td class="n">~1,700</td></tr>
+              <tr><td class="m">harness-dev</td><td class="m">1.7.0</td><td>역할</td><td>스킬 5, <code>review.md</code></td><td>core, <code>superpowers</code>, <code>archify</code></td><td class="n">+2,240</td></tr>
+              <tr class="new-row"><td class="m">harness-research</td><td class="m">1.2.0</td><td>역할</td><td>스킬 2 + <code>deep-research</code> <span class="tag new">#107에서 추가</span>, <code>notes.md</code></td><td>core</td><td class="n">+933</td></tr>
+              <tr><td class="m">harness-slides</td><td class="m">1.8.0</td><td>산출물</td><td>스킬 2. 렌더링은 <code>slides-grab</code>(npm)에 맡김</td><td>core</td><td class="n">+373</td></tr>
               <tr><td class="m">harness-frontend</td><td class="m">1.0.0</td><td>도메인</td><td>manifest 한 장, 자체 파일 없음</td><td>core, <code>ui-ux-pro-max</code></td><td class="n">+711</td></tr>
               <tr><td class="m">harness-python 외 6</td><td class="m">1.0.0</td><td>언어</td><td>manifest 한 장. LSP는 해당 파일이 있을 때만 붙음</td><td>core + 공식 LSP 하나</td><td class="n">0</td></tr>
             </tbody>
@@ -628,7 +628,7 @@ harnessctl uninstall --scope user    <span class="c"># 선언형 절반만</span
           <li><code>harnessctl uninstall</code></li><li>플러그인</li><li>마켓플레이스</li><li>shim</li>
         </ol>
         <p><code>harnessctl</code>이 플러그인 캐시 안에 있어서, 플러그인을 먼저 지우면 선언형 절반을 되돌릴 도구가 사라집니다. 보고만 하고 지우지 않는 것이 셋 있습니다. 부트스트랩한 jq, <code>npm -g</code> 언어 서버, 이 하네스가 설치하지 않은 플러그인과 마켓플레이스입니다. 편집했을 수 있는 템플릿(<code>CLAUDE.md</code>, <code>*-paths.txt</code>, <code>gh-account.txt</code>)은 기본으로 남기고 <code>--purge-templates</code>로 함께 지웁니다.</p>
-        <p><b>검증된 성질:</b> 제거 후 <code>settings.json</code>은 설치 전과 <code>jq -S</code> 기준으로 정준 동일합니다. 234개 assertion이 이를 확인합니다.</p>
+        <p><b>검증된 성질:</b> 제거 후 <code>settings.json</code>은 설치 전과 <code>jq -S</code> 기준으로 정준 동일합니다. 238개 assertion이 이를 확인합니다.</p>
         <p>Codex 설치분은 <code>uninstall.sh</code>에 같은 <code>--agent</code>를 줍니다.</p>
         <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninstall.sh | bash -s -- --agent codex --scope project --dry-run
 curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninstall.sh | bash -s -- --agent codex --scope project</code><button class="copy" type="button">복사</button></div>
@@ -779,7 +779,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
         </div>
         <p>모델 세션을 쓰는 벤치는 <code>model=opus</code>, <code>effort=high</code>로 고정합니다(<code>BENCH_MODEL</code>, <code>BENCH_EFFORT</code>로 변경). CI는 ubuntu(bash 5), macOS(bash 3.2), 플러그인 매니페스트와 Codex 로더, PR 버전 bump의 네 작업입니다.</p>
         <details class="more">
-          <summary>검사 합계 1167의 내역</summary>
+          <summary>검사 합계 1174의 내역</summary>
           <div class="more-body">
             <div class="tbl-wrap">
               <table class="tbl narrow">
@@ -787,8 +787,8 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
                 <tbody>
                   <tr><td>훅 검증기 7개</td><td class="n">295</td></tr>
                   <tr><td>세션 로그 렌더러</td><td class="n">46</td></tr>
-                  <tr><td>설치기 왕복 (harnessctl, install.sh, uninstall.sh)</td><td class="n">234</td></tr>
-                  <tr><td>context 예산 게이트</td><td class="n">19</td></tr>
+                  <tr><td>설치기 왕복 (harnessctl, install.sh, uninstall.sh)</td><td class="n">238</td></tr>
+                  <tr><td>context 예산 게이트</td><td class="n">22</td></tr>
                   <tr><td>인벤토리 수치</td><td class="n">35 + 7</td></tr>
                   <tr><td>발표 수치 검사기</td><td class="n">50</td></tr>
                   <tr><td>블록 근거 검사기</td><td class="n">29</td></tr>
@@ -801,7 +801,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
                   <tr><td>엔지니어링 판단 로그</td><td class="n">27</td></tr>
                   <tr><td>Codex 설치기 · bootstrap</td><td class="n">96 + 33</td></tr>
                   <tr><td>컨텍스트 예산 천장</td><td class="n">1</td></tr>
-                  <tr class="sum"><td>합계</td><td class="n">1167</td></tr>
+                  <tr class="sum"><td>합계</td><td class="n">1174</td></tr>
                 </tbody>
               </table>
             </div>
@@ -825,7 +825,7 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
               <tr><td>스킬 라우팅 · <code>bench-trigger</code></td><td>의도한 스킬로 가나</td><td class="n">—</td><td class="n">59/60</td><td>음성 6/6은 3회씩 확인</td></tr>
               <tr><td>수치 추적 · <code>bench-claims</code></td><td>필터에 구멍이 있나</td><td class="n">—</td><td class="n">41 플래그</td><td>동결 코퍼스 143토큰 중. 분류 안 된 새 모양 0. 결정론적</td></tr>
               <tr><td>LSP · <code>bench-lsp</code></td><td>토큰·정확도</td><td class="n">3/3</td><td class="n">3/3</td><td><span class="chip hold">결론 없음</span> 토큰 −6.3%, n=3에서 검출 가능한 최소 효과 61%</td></tr>
-              <tr><td>설치기</td><td>제거하면 원래대로인가</td><td class="n">—</td><td class="n">234</td><td>A/B가 아니라 불변식. assertion 234개</td></tr>
+              <tr><td>설치기</td><td>제거하면 원래대로인가</td><td class="n">—</td><td class="n">238</td><td>A/B가 아니라 불변식. assertion 234개</td></tr>
             </tbody>
           </table>
         </div>
@@ -843,39 +843,39 @@ curl -fsSL https://raw.githubusercontent.com/chpark-ML/agent-harness/main/uninst
 
       <div class="sub-sec" id="budget">
         <h3>상시 컨텍스트 예산</h3>
-        <p>훅과 LSP는 상시 토큰을 쓰지 않습니다. 규칙이 스킬보다 비쌉니다. <code>make verify</code>는 천장 9,000을 넘으면 실패하고, CI가 완전한 설치에서 이를 따로 강제합니다.</p>
+        <p>LSP는 상시 토큰을 쓰지 않습니다. 훅은 세션 시작 때 본문을 넣는 것만 비용이 있고, Superpowers가 여기에 해당합니다. <code>make verify</code>는 천장 9,000을 넘으면 실패하고, CI가 완전한 설치에서 이를 따로 강제합니다.</p>
         <div class="card">
-          <div class="meter" role="img" aria-label="천장 9,000 tok 중 기본 core,dev project 스코프 약 3,940, 전 프로파일 약 5,957">
-            <div class="track"><span class="seg def" style="width:43.78%"></span><span class="seg worst" style="width:22.41%"></span></div>
+          <div class="meter" role="img" aria-label="천장 9,000 tok 중 기본 core,dev project 스코프 약 6,087, 전 프로파일 약 8,719">
+            <div class="track"><span class="seg def" style="width:67.63%"></span><span class="seg worst" style="width:29.24%"></span></div>
             <div class="legend">
-              <span><i class="sw def"></i>기본 <code>core,dev</code> ~3,940</span>
-              <span><i class="sw worst"></i>전 프로파일까지 ~5,957</span>
-              <span><i class="sw room"></i>천장 9,000 (여유 ~3,043)</span>
+              <span><i class="sw def"></i>기본 <code>core,dev</code> ~6,087</span>
+              <span><i class="sw worst"></i>전 프로파일까지 ~8,719</span>
+              <span><i class="sw room"></i>천장 9,000 (여유 ~281)</span>
             </div>
           </div>
-          <p class="src">project 스코프, macOS, Claude Code 2.1.332, 2026-11-30, 격리된 완전 설치(research 1.1.0 포함). 출처: docs/agent-layer.md §4 · Makefile CONTEXT_CEILING</p>
+          <p class="src">project 스코프, 2026-12-25, 소스 바이트에서 추정(나누는 값은 실제 요청의 토큰 수로 맞춤). 출처: docs/agent-layer.md §4 · Makefile CONTEXT_CEILING</p>
         </div>
         <div class="tbl-wrap">
           <table class="tbl narrow">
             <thead><tr><th>무엇</th><th class="n">상시 tok</th><th>언제</th></tr></thead>
             <tbody>
-              <tr><td><code>CLAUDE.md</code></td><td class="n">~742</td><td>user, project 모두</td></tr>
-              <tr><td><code>rules/core/workflow.md</code></td><td class="n">~626</td><td>project만</td></tr>
-              <tr><td><code>rules/dev/review.md</code></td><td class="n">~742</td><td>project, <code>--with dev</code></td></tr>
-              <tr><td><code>rules/research/notes.md</code></td><td class="n">~542</td><td>project, <code>--with research</code></td></tr>
-              <tr><td><code>output-styles/report.md</code></td><td class="n">~173</td><td>선택된 동안</td></tr>
-              <tr><td><code>harness-core</code></td><td class="n">~159</td><td>항상</td></tr>
-              <tr><td><code>harness-dev</code> + <code>superpowers</code> + <code>archify</code></td><td class="n">~625 + ~706 + ~167</td><td><code>dev</code></td></tr>
-              <tr class="new-row"><td><code>harness-research</code></td><td class="n">~391</td><td><code>research</code>. 그중 <code>deep-research</code> ~150 <span class="tag new">#107에서 추가</span></td></tr>
-              <tr><td><code>harness-slides</code></td><td class="n">~373</td><td><code>slides</code></td></tr>
-              <tr><td><code>harness-frontend</code> + <code>ui-ux-pro-max</code></td><td class="n">~0 + ~711</td><td><code>frontend</code></td></tr>
-              <tr class="sum"><td>기본 (project, <code>core,dev</code>)</td><td class="n">~3,940</td><td>세션당</td></tr>
-              <tr class="sum"><td>최악 (project, 전 프로파일)</td><td class="n">~5,957</td><td>천장 9,000</td></tr>
-              <tr><td>user 스코프 기본 / 전 프로파일</td><td class="n">~2,572 / ~4,047</td><td>rules 없음</td></tr>
+              <tr><td><code>CLAUDE.md</code></td><td class="n">~684</td><td>user, project 모두</td></tr>
+              <tr><td><code>rules/core/workflow.md</code></td><td class="n">~715</td><td>project만</td></tr>
+              <tr><td><code>rules/dev/review.md</code></td><td class="n">~814</td><td>project, <code>--with dev</code></td></tr>
+              <tr><td><code>rules/research/notes.md</code></td><td class="n">~595</td><td>project, <code>--with research</code></td></tr>
+              <tr><td><code>output-styles/report.md</code></td><td class="n">~231</td><td>선택된 동안</td></tr>
+              <tr><td><code>harness-core</code></td><td class="n">~217</td><td>항상</td></tr>
+              <tr><td><code>harness-dev</code> + <code>superpowers</code> + <code>archify</code></td><td class="n">~953 + ~2,212 + ~261</td><td><code>dev</code></td></tr>
+              <tr class="new-row"><td><code>harness-research</code></td><td class="n">~540</td><td><code>research</code></td></tr>
+              <tr><td><code>harness-slides</code></td><td class="n">~421</td><td><code>slides</code></td></tr>
+              <tr><td><code>harness-frontend</code> + <code>ui-ux-pro-max</code></td><td class="n">~0 + ~1,076</td><td><code>frontend</code></td></tr>
+              <tr class="sum"><td>기본 (project, <code>core,dev</code>)</td><td class="n">~6,087</td><td>세션당</td></tr>
+              <tr class="sum"><td>최악 (project, 전 프로파일)</td><td class="n">~8,719</td><td>천장 9,000</td></tr>
+              <tr><td>user 스코프 기본 / 전 프로파일</td><td class="n">~4,558 / ~6,595</td><td>rules 없음</td></tr>
             </tbody>
           </table>
         </div>
-        <p>더하는 것은 덧셈이 아니라 거래입니다. 여유분은 다음 하나를 위한 자리이고, 넘기려면 같은 변경에서 무엇을 뺄지 말하거나 <code>CONTEXT_CEILING</code>을 이유와 함께 올립니다. 이 숫자는 손으로 고치지 않습니다. 예전 표는 스킬만 세어 3.6배 틀렸습니다. 개발자 기계에는 릴리스된 버전이 깔려 있으므로 새 트리의 비용은 PR의 첫 CI 실행이 재고, 그 값을 문서에 다시 반영합니다.</p>
+        <p>더하는 것은 덧셈이 아니라 거래입니다. 여유분은 다음 하나를 위한 자리이고, 넘기려면 같은 변경에서 무엇을 뺄지 말하거나 <code>CONTEXT_CEILING</code>을 이유와 함께 올립니다. 이 숫자는 손으로 고치지 않습니다. 예전 표는 스킬만 세어 3.6배 틀렸고, 그다음 표는 로그인 상태에 따라 바뀌는 CLI 추정치를 써서 실제의 절반가량을 놓쳤습니다. 지금은 우리 플러그인을 작업 트리에서 바로 셉니다.</p>
         <p class="src">출처: docs/agent-layer.md §4 · CONTRIBUTING.md "Context budget", "Whatever you added, it moved the published numbers"</p>
       </div>
     </section>

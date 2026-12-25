@@ -1,6 +1,6 @@
 ---
 name: repro-checklist
-description: "Use before starting a run whose result might be quoted, when validating an experimental setup, or when re-running an earlier result and the numbers do not match. Three pillars — seed, environment, config — plus what to record with each run so it can be re-run later. Applies to any experiment-shaped work: a benchmark, a load test, an A/B analysis, a training run. 한국어 트리거: '재현성 점검', '이 실험 다시 돌릴 수 있나', '시드 고정', '실험 환경 기록', '재현이 안 돼', '설정 어디에 저장'. 노트 구조·결과를 어느 문서에 남기는가는 이 스킬 말고 research-notes 로."
+description: "Use before a run whose result might be quoted, when validating an experimental setup, or when a re-run does not match. Covers seed, environment, config and what to record, for any benchmark, load test, A/B analysis or training run. 한국어 트리거: '재현성 점검', '재현이 안 돼', '시드 고정', '실험 환경 기록', '다시 돌릴 수 있나'. 이 스킬 말고: 결과를 어느 문서에 남길지는 research-notes."
 ---
 
 # repro-checklist

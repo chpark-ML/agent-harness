@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: "Use when a pull request is already open on the forge and you want it read against this repo's review checklist — resolves the PR, reads `gh pr diff` plus the surrounding files, and reports a ranked punch list separating blocking from non-blocking findings. 한국어 트리거: '이 PR 리뷰해줘', 'PR 봐줘', '머지해도 되나', 'PR 점검해줘'. 아직 PR 이 없는 커밋 범위를 머지 전에 검토하는 것은 이 스킬 말고 requesting-code-review, 받은 리뷰에 대응하는 것은 receiving-code-review, PR 생성은 pr-create 로."
+description: "Use when a pull request is already open and should be read against this repo's review checklist. Reports a ranked punch list, blocking findings first. 한국어 트리거: '이 PR 리뷰해줘', 'PR 봐줘', '머지해도 되나', 'PR 점검해줘'. 이 스킬 말고: PR 없는 커밋 범위는 requesting-code-review, 받은 리뷰 대응은 receiving-code-review, PR 생성은 pr-create."
 ---
 
 # pr-review

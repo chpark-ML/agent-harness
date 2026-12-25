@@ -62,7 +62,7 @@ Plugin `bin/` reaches the Bash tool's PATH, not the user's terminal; the shim su
 
 Run `make verify-all` to derive the check total; update its five published copies in both READMEs and agent-layer. Do not guess counts.
 
-CI measures the current installed plugin's always-on cost. After the first PR run, republish the measured worst case in both READMEs, agent-layer and `Makefile`. A developer's stale cache cannot price the new tree; plan for the CI round trip.
+`make context-budget` prices our plugins from the tree and third-party dependencies from the plugin cache. Republish the worst case in both READMEs, agent-layer and `Makefile`; a stale figure only warns. CI enforces the ceiling on a complete install.
 
 ## 2e. An output style is a bundle too — and it is the only one in the system prompt
 
