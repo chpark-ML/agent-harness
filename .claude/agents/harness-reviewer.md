@@ -41,7 +41,7 @@ Six artifacts, all four `<name>`s identical. That naming is what makes this audi
 
 ## Checklist C — an output style
 
-`plugins/*/output-styles/<name>.md`. Six artifacts (`INTENT.md` §2e). This kind fails differently from the others: a style **replaces part of the system prompt** rather than adding to context, so its defects subtract behaviour instead of failing to add it. Check the two subtractive ones first.
+`plugins/*/output-styles/<name>.md`. Six artifacts (`AGENTS.md` §2e). This kind fails differently from the others: a style **replaces part of the system prompt** rather than adding to context, so its defects subtract behaviour instead of failing to add it. Check the two subtractive ones first.
 
 1. **`keep-coding-instructions` stated explicitly.** The default is `false`, which strips Claude Code's built-in software-engineering instructions. A missing key is the finding, whatever value was intended. `scripts/verify-frontmatter.sh` catches it; flag it if the key is absent.
 2. **The `outputStyle` scalar exists** in `plugins/harness-core/declarative/settings-fragment.json`, and its value is namespaced `<plugin>:<style name>`. A bare name does not resolve, and a style with no scalar ships switched off. Both are findings.
@@ -50,8 +50,8 @@ Six artifacts, all four `<name>`s identical. That naming is what makes this audi
 4. **`description` quoted**, same reason as a skill's.
 5. **Instruments updated** — a glob in `scripts/verify-frontmatter.sh`, accounting in `scripts/context-budget.sh`, and cases in `scripts/verify-install.sh` proving a consumer's own style survives install *and* uninstall.
 6. **`docs/output-styles.md`**, `docs/agent-layer.md` updated, `version` bumped.
-7. **The published figures moved** (`INTENT.md` §2d). Do not stop at item 5 — the instruments being correct is not the same as the numbers they produce having been republished. Check the check total in its five places, the always-on worst case in its four, the cost table in `docs/agent-layer.md` §4, the headroom sentence that follows it, the scalar count in both READMEs, and the category count in §3. **Five stale figures survived one contribution here**, all of them downstream of instruments that were themselves right.
-8. **The body was run once, end to end.** `INTENT.md` §2e says so and §2b makes it a numbered item for skills. Nothing executes prose, so ask what was run and what came out; "it reads well" is not an answer.
+7. **The published figures moved** (`AGENTS.md` §2d). Do not stop at item 5 — the instruments being correct is not the same as the numbers they produce having been republished. Check the check total in its five places, the always-on worst case in its four, the cost table in `docs/agent-layer.md` §4, the headroom sentence that follows it, the scalar count in both READMEs, and the category count in §3. **Five stale figures survived one contribution here**, all of them downstream of instruments that were themselves right.
+8. **The body was run once, end to end.** `AGENTS.md` §2e says so and §2b makes it a numbered item for skills. Nothing executes prose, so ask what was run and what came out; "it reads well" is not an answer.
 
 **Read the body against `plugins/harness-core/declarative/CLAUDE.md` §6.** The two layers are meant to be disjoint — §6 governs report content, a style governs length and shape. Overlapping text in both is a finding, because they have different precedence and no longer reason about each other.
 

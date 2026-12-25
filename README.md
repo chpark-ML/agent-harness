@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml"><img alt="verify" src="https://github.com/chpark-ML/agent-harness/actions/workflows/verify.yml/badge.svg"></a>
-  <img alt="checks" src="https://img.shields.io/badge/checks-1174-blue">
+  <img alt="checks" src="https://img.shields.io/badge/checks-1173-blue">
   <img alt="incidents stopped" src="https://img.shields.io/badge/incidents%20stopped-33%2F35-success">
   <img alt="Claude Code always-on context" src="https://img.shields.io/badge/Claude%20context-8.7k%2F9k-informational">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
@@ -307,7 +307,7 @@ make context-budget          # always-on token cost per scope and profile
 | inventory figures | **35** + selftest **7** |
 | slide claim checker | **50** |
 | block provenance checker | **29** |
-| document references | **107** files + **23** own cases |
+| document references | **106** files + **23** own cases |
 | documented commands exist | **70** + selftest **19** |
 | frontmatter | **18** + selftest **7** |
 | version bump | selftest **19** |
@@ -316,7 +316,7 @@ make context-budget          # always-on token cost per scope and profile
 | engineering decision log | **27** |
 | Codex installer and bootstrap | **96** + **33** |
 | context-budget ceiling | **1** |
-| **Total** | **1174** |
+| **Total** | **1173** |
 
 Cases come in three kinds — **no-op** (input the hook must ignore), **block**, and **boundary** (something that resembles what is blocked and must pass). The third is what earns its keep: a verifier with only block cases proves it stops what it should and says nothing about what it lets through, and the second is how guards actually die.
 
@@ -336,7 +336,7 @@ Cases come in three kinds — **no-op** (input the hook must ignore), **block**,
 
 ## Contributing
 
-Read [INTENT.md](INTENT.md) for repository conventions and [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow. Four points carry most of it:
+Read [AGENTS.md](AGENTS.md) for repository conventions and [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow. Four points carry most of it:
 
 - **A new guard is a bundle** — script, verifier, doc, `hooks.json` registration, SOT update. All four names must match.
 - **A new skill is a bundle too** — a trigger eval (`evals/trigger/<name>.json`, 6 positive and 6 negative) or it is unfinished. Unmeasured negative routing is a claim, not a behaviour.
