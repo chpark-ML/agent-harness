@@ -98,7 +98,7 @@ The counts in the documents are derived from the tree, so a new file changes the
 
 The **check total** goes up — a new `SKILL.md` is +3 on its own, because `verify-doc-refs` scans it twice and `verify-frontmatter` once. `make verify-all` fails until the five published copies agree, so this one announces itself.
 
-The **always-on worst case** does not announce itself, and only CI can measure it. `context-budget` reads the *installed* plugin, and a developer machine has the released version rather than the tree — it prints `measuring the OLD one` and refuses to gate. The first CI run on the PR produces the real figure, and republishing it in `README.md`, `README.ko.md`, `docs/agent-layer.md` and the `Makefile` is a second commit. Plan the round trip instead of discovering it.
+The **always-on worst case** does not announce itself: a stale published figure only warns. `make context-budget` prices our plugins from the tree, so the figure is right before the change ships, provided the three third-party dependencies are installed. Republish it in `README.md` (badge, table and sentence), `README.ko.md` (the same three), `docs/agent-layer.md` §4 and the `Makefile`.
 
 Do not type either number to what you expect it to be. Both are generated, and §"Context budget" below records the time one was typed and came out 3.6× wrong.
 
